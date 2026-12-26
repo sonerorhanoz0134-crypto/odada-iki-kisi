@@ -641,7 +641,7 @@ function odaAc(ev, kod) {
   if (ev) try { sessionStorage.setItem('odada-oda', k); } catch { }
 }
 function odaKapat() { B.kapat(); oda = null; try { sessionStorage.removeItem('odada-oda'); } catch { } if (uzakG) { uzakG.removeFromParent(); uzakG = null; } odaDurum('kapali'); }
-const DURUM = { kapali: '', aciliyor: 'Oda açılıyor...', baglaniyor: 'Odaya bağlanılıyor...', bekliyor: 'Oda hazır. Arkadaşının linke tıklaması bekleniyor.', bagli: 'Bağlısınız. İkiniz aynı haritadasınız.', koptu: 'Bağlantı koptu, yeniden deneniyor...', yok: 'Oda şu an kapalı görünüyor. Arkadaşının oyunu açık olmalı, denemeye devam ediyorum.', ag: 'İnternete ulaşılamıyor, yeniden deneniyor...', dolu: 'Bu odada zaten iki kişi var.', engel: 'Ağlardan biri doğrudan bağlantıyı engelliyor olabilir. Başka bir wifi ya da mobil veri dene.' };
+const DURUM = { kapali: '', aciliyor: 'Oda açılıyor...', baglaniyor: 'Odaya bağlanılıyor...', bekliyor: 'Oda hazır. Arkadaşının linke tıklaması bekleniyor.', bagli: 'Bağlısınız. İkiniz aynı haritadasınız.', koptu: 'Bağlantı koptu, yeniden deneniyor...', yok: 'Oda şu an kapalı görünüyor. Arkadaşının oyunu açık olmalı, denemeye devam ediyorum.', ag: 'İnternete ulaşılamıyor, yeniden deneniyor...', dolu: 'Bu odada zaten iki kişi var.', engel: 'Bağlantı kurulamadı, yeniden deneniyor. Uzun sürerse sayfayı yenile ya da başka bir wifi veya mobil veri dene.' };
 let odaOnce = '';
 function odaDurum(x) {
   const b = $('#birlikteD'); b.className = 'ikon' + (oda ? x === 'bagli' ? ' bagli' : ' bekler' : ''); b.title = oda ? DURUM[x] : 'Birlikte oyna'; b.setAttribute('aria-label', 'Birlikte oyna' + (oda ? ': ' + DURUM[x] : '')); const e = $('#odaDurum'); if (e) e.textContent = DURUM[x];
