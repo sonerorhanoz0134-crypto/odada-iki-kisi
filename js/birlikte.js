@@ -6,7 +6,8 @@ globalThis.Birlikte = (() => {
   const ON = 'odada-iki-kisi-', HARF = 'abcdefghjkmnpqrstuvwxyz23456789', OLU = 12000;
   const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
   const rasgele = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => HARF[x % HARF.length]).join('');
-  const kim = rasgele(12);
+  let kim = rasgele(12); try { kim = sessionStorage.getItem('odada-kim') || kim; sessionStorage.setItem('odada-kim', kim); } catch { } // sayfa yenilenince aynı kişi sayılır
+  const acilis = rasgele(12);
   let sonP = 0, K = {}, rol = '', kod = '', peer = null, bag = null, aday = null, sonAl = 0, bekle = 0, tur = 0, basarisiz = 0, izin = 0, durum = 'kapali';
   const de = x => { if (durum !== x) { durum = x; if (K.durum) K.durum(x); } };
   // claude.ai sayfası dış bağlantıya izin vermez; dosyadan açılınca da link ancak site varsa işe yarar
@@ -41,7 +42,7 @@ globalThis.Birlikte = (() => {
           let n = 0, i = 1, c = 1; for (;; i++) { if (i >= art.length) return; n += (art[i] & 127) * c; c *= 128; if (!(art[i] & 128)) break; if (i > 4) return w.onerror(); } i++;
           if (n > 2e6) return w.onerror(); if (art.length < i + n) return; const tip = art[0] >> 4, q = art.slice(i, i + n); art = art.slice(i + n);
           if (tip === 2) { if (q[1]) return w.onerror(); w.send(paket(0x82, [0, 1], metin(konu + benimYon()), [0])); }
-          else if (tip === 9) { if (q[2] > 2) return w.onerror(); h.hazir = true; h.hata = 0; if (rol === 'ev' && !bag && durum !== 'koptu') de('bekliyor'); if (rol === 'konuk') sel(); }
+          else if (tip === 9) { if (q[2] > 2) return w.onerror(); h.hazir = true; h.hata = 0; if (rol === 'ev' && !bag && durum !== 'koptu') de('bekliyor'); if (rol === 'konuk') sel(); else yay({ t: 'acildi', a: acilis }); }
           else if (tip === 3) coz(q.slice(2 + (q[0] << 8 | q[1])));
         }
       };
@@ -51,8 +52,9 @@ globalThis.Birlikte = (() => {
     // konuk "sel" der, ev "kabul" eder, konuğun ilk mesajıyla kanal iki yanda da açılır
     function sel() { if (rol !== 'konuk' || bag || Date.now() < izin || !hat.some(h => h.hazir)) return; g = g || rasgele(12); yay({ t: 'sel', g, kim }); }
     function al(o) {
-      if (o.t === 'sel' && rol === 'ev') { if (typeof o.g !== 'string' || typeof o.kim !== 'string') return; let c = [...kanal.values()].find(c => c.g === o.g); if (!c) { for (const [k, x] of kanal) if (!x.open && Date.now() - x.dogum > 30000) kanal.delete(k); if (kanal.size > 20) return; c = yeni(o.g + rasgele(12), { kim: o.kim }); c.g = o.g; } if (!c.open) yay({ t: 'kabul', g: o.g, o: c.o }); return; }
-      if (o.t === 'kabul' && rol === 'konuk') { if (o.g !== g || !g || bag || typeof o.o !== 'string') return; g = ''; peerSil(); bekle = Infinity; const c = yeni(o.o, { kim }); baglan(c); c.open = true; c.at(''); c.ver('open'); return; }
+      if (o.t === 'sel' && rol === 'ev') { if (typeof o.g !== 'string' || typeof o.kim !== 'string') return; let c = [...kanal.values()].find(c => c.g === o.g); if (!c) { for (const [k, x] of kanal) if (!x.open && Date.now() - x.dogum > 30000) kanal.delete(k); if (kanal.size > 20) return; c = yeni(o.g + rasgele(12), { kim: o.kim }); c.g = o.g; } if (!c.open) yay({ t: 'kabul', g: o.g, o: c.o, a: acilis }); return; }
+      if (o.t === 'kabul' && rol === 'konuk') { if (o.g !== g || !g || bag || typeof o.o !== 'string') return; g = ''; peerSil(); bekle = Infinity; const c = yeni(o.o, { kim }); c.a = o.a; baglan(c); c.open = true; c.at(''); c.ver('open'); return; }
+      if (o.t === 'acildi' && rol === 'konuk') { if (bag && !(bag.yedek && bag.a !== o.a)) return; if (bag) bag.bitir(); izin = Date.now(); return sel(); } // oda sahibi sayfayı yeniledi ya da yeni geldi
       const c = kanal.get(o.o); if (!c) return; if (o.son) return c.bitir(); if (Number.isInteger(o.ist)) { for (const x of c.eski) if (x.n >= o.ist) yay(x); return; } if (!Number.isInteger(o.n) || o.n < c.gelen || typeof o.m !== 'string') return; if (c.sira.size > 400) return c.close(); c.sira.set(o.n, o.m); c.bosalt();
     }
     function yeni(o, metadata) {
