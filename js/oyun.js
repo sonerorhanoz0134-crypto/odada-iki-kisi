@@ -13,7 +13,10 @@ const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SIMGE[k]}</svg>`
 
 /* ---------- kayıt ---------- */
 // #oda=... ile gelen konuk ayrı bir kayıt kullanır, kendi ilerlemesine dokunulmaz
-const ODA = (location.hash.match(/^#oda=([a-z0-9]{8,20})\b/) || [])[1], ANAHTAR = ODA ? 'odada-iki-kisi-oda' : 'odada-iki-kisi-1';
+// oda bir kez kurulunca iki tarafta da hatırlanır: odada-oda (sahibi), odada-konuk (konuk). #tek: bu seferlik odasız aç
+const hafiza = { al(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, yaz(k, x) { try { x ? localStorage.setItem(k, x) : localStorage.removeItem(k); } catch { } } };
+try { const k = sessionStorage.getItem('odada-oda'); if (k) { hafiza.yaz('odada-oda', k); sessionStorage.removeItem('odada-oda'); } } catch { } // önceki sürümde açılmış oda
+const TEKBASINA = /^#tek\b/.test(location.hash), LINKTEN = (location.hash.match(/^#oda=([a-z0-9]{8,20})\b/) || [])[1], ODA = LINKTEN || !TEKBASINA && (hafiza.al('odada-konuk').match(/^[a-z0-9]{8,20}$/) || [])[0] || undefined, ANAHTAR = ODA ? 'odada-iki-kisi-oda' : 'odada-iki-kisi-1';
 let oda = null; // birlikte oynama açıkken: { ev, son, bek, no, ac, kuyruk, uzak }
 let kayit = { vaka: {}, id: '', ses: true, bakis: 0, muzik: true, hava: true, parca: {}, ozel: [] };
 try { kayit = Object.assign(kayit, JSON.parse(localStorage.getItem(ANAHTAR) || '{}')); } catch { }
@@ -624,7 +627,7 @@ for (const o of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 /* ---------- birlikte oynama ----------
    Her hamle kaydet() üzerinden geçer; yay() son bilinen durumla farkı karşıya yollar.
    Oda sahibi (ev) gelen farkı işleyip sonucu geri bildirir; konuk, yanıtı beklenen anahtarları ezdirmez. */
-const B = Birlikte, duzD = () => B.duz(d, kayit.parca[v.id]), KIM = () => 'Arkadaşın';
+const B = Birlikte, duzD = () => B.duz(d, kayit.parca[v.id]), KIM = () => 'Eşin';
 function yay() {
   if (!oda || oda.uyg || !oda.son || !B.bagli) return; const y = duzD(), f = B.fark(oda.son, y); if (!oda.ev) delete f.sure; if (!Object.keys(f).length) return;
   const m = { t: 'd', v: v.id, f }; if (!oda.ev) { m.no = ++oda.no; for (const k in f) oda.bek[k] = oda.no; if ('not' in f) m.nb = oda.son.not || ''; } oda.son = y; B.yolla(m);
@@ -638,28 +641,33 @@ const vakaBul = m => { if (typeof m.v !== 'string') return null; let y = bul(m.v
 function odaAc(ev, kod) {
   oda = { ev, son: null, bek: {}, no: 0, ac: 0, kuyruk: [], uzak: {} };
   const k = B.ac(ev ? 'ev' : 'konuk', kod, { durum: odaDurum, baglandi() { oda.uzak = {}; oda.no = 0; if (!ev) return; oda.ac = 0; const g = {}; for (const id in kayit.vaka) if (id !== v.id && bul(id)) g[id] = { d: B.duz(Object.assign(bosDurum(), kayit.vaka[id]), kayit.parca[id]), iz: !!kayit.vaka[id].izlendi, p: paketi(bul(id)) }; B.yolla({ t: 'genel', g }); tamYolla(); }, mesaj(m) { if (m.t === 'im') return uzakImlec(m); oda.kuyruk.push(m); isle(); } });
-  if (ev) try { sessionStorage.setItem('odada-oda', k); } catch { }
+  if (ev) { hafiza.yaz('odada-oda', k); hafiza.yaz('odada-oda-kapali', ''); }
 }
-function odaKapat() { B.kapat(); oda = null; try { sessionStorage.removeItem('odada-oda'); } catch { } if (uzakG) { uzakG.removeFromParent(); uzakG = null; } odaDurum('kapali'); }
-const DURUM = { kapali: '', aciliyor: 'Oda açılıyor...', baglaniyor: 'Odaya bağlanılıyor...', bekliyor: 'Oda hazır. Arkadaşının linke tıklaması bekleniyor.', bagli: 'Bağlısınız. İkiniz aynı haritadasınız.', koptu: 'Bağlantı koptu, yeniden deneniyor...', yok: 'Oda şu an kapalı görünüyor. Arkadaşının oyunu açık olmalı, denemeye devam ediyorum.', ag: 'İnternete ulaşılamıyor, yeniden deneniyor...', dolu: 'Bu odada zaten iki kişi var.', engel: 'Bağlantı kurulamadı, yeniden deneniyor. Uzun sürerse sayfayı yenile ya da başka bir wifi veya mobil veri dene.' };
+// aynı tarayıcıda iki sekme açıksa odayı yalnız biri tutar
+let odaKilit = null;
+const kilitle = is => { if (!navigator.locks) return is(); navigator.locks.request('odada-oda', () => new Promise(r => { odaKilit = r; is(); })).catch(is); };
+const odamiAc = () => { if (!oda) odaAc(true, hafiza.al('odada-oda').match(/^[a-z0-9]{8,20}$/) ? hafiza.al('odada-oda') : undefined); };
+function odaKapat() { B.kapat(); oda = null; hafiza.yaz('odada-oda-kapali', '1'); if (odaKilit) { odaKilit(); odaKilit = null; } if (uzakG) { uzakG.removeFromParent(); uzakG = null; } odaDurum('kapali'); }
+const DURUM = { kapali: '', aciliyor: 'Oda açılıyor...', baglaniyor: 'Odaya bağlanılıyor...', bekliyor: 'Oda hazır. Eşinin linke tıklaması bekleniyor.', bagli: 'Bağlısınız. İkiniz aynı haritadasınız.', koptu: 'Bağlantı koptu, yeniden deneniyor...', yok: 'Oda şu an kapalı görünüyor. Eşinin oyunu açık olmalı, denemeye devam ediyorum.', ag: 'İnternete ulaşılamıyor, yeniden deneniyor...', dolu: 'Bu odada zaten iki kişi var.', engel: 'Bağlantı kurulamadı, yeniden deneniyor. Uzun sürerse sayfayı yenile ya da başka bir wifi veya mobil veri dene.' };
 let odaOnce = '';
 function odaDurum(x) {
   const b = $('#birlikteD'); b.className = 'ikon' + (oda ? x === 'bagli' ? ' bagli' : ' bekler' : ''); b.title = oda ? DURUM[x] : 'Birlikte oyna'; b.setAttribute('aria-label', 'Birlikte oyna' + (oda ? ': ' + DURUM[x] : '')); const e = $('#odaDurum'); if (e) e.textContent = DURUM[x];
-  if (acik && !film && v) { if (x === 'bagli') { Ses.ipucu(); de(oda.ev ? 'Arkadaşın odaya katıldı.' : 'Arkadaşının odasındasın.', 'iyi'); } else if (x === 'koptu' && odaOnce === 'bagli') de('Arkadaşının bağlantısı koptu. Geri gelince kaldığınız yerden sürer.', 'kotu'); }
+  if (acik && !film && v) { if (x === 'bagli') { Ses.ipucu(); de(oda.ev ? 'Eşin odaya katıldı.' : 'Eşinin odasındasın.', 'iyi'); } else if (x === 'koptu' && odaOnce === 'bagli') de('Eşinin bağlantısı koptu. Geri gelince kaldığınız yerden sürer.', 'kotu'); }
   if (x !== 'bagli' && tahta) { if (oda && oda.uzak.s != null) uzakBirak(); if (oda) oda.uzak = {}; }
-  if (ODA && !acik) { if (x === 'bagli') return; $('#girisY').textContent = DURUM[x] || ''; } odaOnce = x;
+  if (ODA && !acik) { if (x === 'bagli') return; $('#girisY').textContent = DURUM[x] || ''; if (x === 'yok' || x === 'ag' || x === 'engel' || x === 'dolu') $('#tekG').hidden = false; } odaOnce = x;
 }
 function odaSor() {
-  if (!oda) return sor('<h2 id="soruBaslik">Birlikte oyna</h2><p>Bir oda açılır ve sana özel bir link çıkar. Linke tıklayan arkadaşın bu vakaya katılır. Taşlar, çarpılar, adaylar ve not defteri ikinizde de aynı olur.</p><button type="button" class="pet" data-c="odaAc">Oda aç<small>Bu vakadan, kaldığın yerden başlarsınız.</small></button><button type="button" data-c="don">Vazgeç</button>');
-  if (!oda.ev) return sor(`<h2 id="soruBaslik">Arkadaşının odası</h2><p id="odaDurum" aria-live="polite">${DURUM[B.durum]}</p><button type="button" class="pet" data-c="don">Oyuna dön</button><button type="button" data-c="odaBit">Odadan ayrıl<small>Kendi oyununa dönersin, kendi kaydın duruyor.</small></button>`);
-  sor(`<h2 id="soruBaslik">Odan açık</h2><p id="odaDurum" aria-live="polite">${DURUM[B.durum]}</p><input id="odaLink" readonly aria-label="Oda linki" value="${kacis(B.link())}"><button type="button" class="pet" data-c="odaKopya">Linki kopyala</button>${navigator.share ? '<button type="button" data-c="odaPay">Linki yolla</button>' : ''}<button type="button" data-c="don">Oyuna dön</button><button type="button" data-c="odaBit">Odayı kapat</button>`);
+  if (!oda) return sor(`<h2 id="soruBaslik">Birlikte oyna</h2><p>Bir oda açılır ve sana özel bir link çıkar. Linke tıklayan eşin bu vakaya katılır. Taşlar, çarpılar, adaylar ve not defteri ikinizde de aynı olur.</p><p>Linki bir kez yollaman yeter. Oda ikinizde de hatırlanır, oyunu açınca kendiliğinden buluşursunuz.</p>${hafiza.al('odada-konuk') ? '<button type="button" class="pet" data-c="odaDon">Eşinin odasına dön</button>' : ''}<button type="button" class="pet" data-c="odaAc">Oda aç<small>Bu vakadan, kaldığın yerden başlarsınız.</small></button><button type="button" data-c="don">Vazgeç</button>`);
+  if (!oda.ev) return sor(`<h2 id="soruBaslik">Eşinin odası</h2><p id="odaDurum" aria-live="polite">${DURUM[B.durum]}</p><button type="button" class="pet" data-c="don">Oyuna dön</button><button type="button" data-c="odaBit">Odadan ayrıl<small>Kendi oyununa dönersin, kendi kaydın duruyor.</small></button>`);
+  sor(`<h2 id="soruBaslik">Odan açık</h2><p id="odaDurum" aria-live="polite">${DURUM[B.durum]}</p><p>Bu link hep aynı kalır. Eşin bir kez açtıysa yeniden yollaman gerekmez.</p><input id="odaLink" readonly aria-label="Oda linki" value="${kacis(B.link())}"><button type="button" class="pet" data-c="odaKopya">Linki kopyala</button>${navigator.share ? '<button type="button" data-c="odaPay">Linki yolla</button>' : ''}<button type="button" data-c="don">Oyuna dön</button><button type="button" data-c="odaBit">Odayı kapat</button>`);
 }
 $('#birlikteD').innerHTML = svg('birlikte'); $('#birlikteD').hidden = !B.olur() && !ODA; $('#birlikteD').onclick = () => { Ses.sec(); odaSor(); };
 function odaTus(c, b) {
-  if (c === 'odaAc') { odaAc(true); return odaSor(); }
+  if (c === 'odaAc') { odamiAc(); if (navigator.locks && !odaKilit) navigator.locks.request('odada-oda', { ifAvailable: true }, l => l && new Promise(r => { odaKilit = r; })).catch(() => { }); return odaSor(); }
+  if (c === 'odaDon') { location.replace(location.pathname + location.search); return; }
   if (c === 'odaKopya') { const a = $('#odaLink'), iyi = () => { b.textContent = 'Kopyalandı'; }, el = () => { a.select(); let t = false; try { t = document.execCommand('copy'); } catch { } if (t) iyi(); else b.textContent = 'Kopyalanamadı, linki elle seç'; }; return navigator.clipboard ? navigator.clipboard.writeText(B.link()).then(iyi, el) : el(); }
   if (c === 'odaPay') return navigator.share({ text: 'Birlikte bir vaka çözelim. Linke tıkla, odama katıl:', url: B.link() }).catch(() => { });
-  if (c === 'odaBit') { if (ODA) { B.kapat(); location.href = location.pathname + location.search; return; } odaKapat(); soru.close(); de('Oda kapandı. Tek başına devam ediyorsun.', 'iyi'); }
+  if (c === 'odaBit') { if (ODA) { B.kapat(); hafiza.yaz('odada-konuk', ''); location.href = location.pathname + location.search; return; } odaKapat(); soru.close(); de('Oda kapandı. Tek başına devam ediyorsun.', 'iyi'); }
 }
 
 // gelen işler sırayla, oyun boşken işlenir
@@ -684,8 +692,8 @@ function islet(m) {
     const y = vakaBul(m); if (!y) return; const t = B.temiz(m.d, y.n); oda.sahip = true;
     if (y !== v || !acik) {
       kayit.vaka[y.id] = Object.assign(B.yaz(bosDurum(), t), { izlendi: m.iz === true }); if (t.parca) kayit.parca[y.id] = 1; oda.bek = {};
-      if (y !== v && acik) { if (soru.open) soru.close(); de('Arkadaşın başka bir vaka açtı.', 'iyi'); oda.takip = true; vakaAc(y); return; }
-      oda.takip = true; kapakta(y); oda.takip = false; $('#girisY').textContent = `Arkadaşının odasındasın. Vaka: “${v.ad}”.`; $('#ac').disabled = false; return;
+      if (y !== v && acik) { if (soru.open) soru.close(); de('Eşin başka bir vaka açtı.', 'iyi'); oda.takip = true; vakaAc(y); return; }
+      oda.takip = true; kapakta(y); oda.takip = false; $('#girisY').textContent = `Eşinin odasındasın. Vaka: “${v.ad}”.`; $('#ac').disabled = false; $('#tekG').hidden = true; return;
     }
     // aynı vaka: kopukken yaptıklarım korunur, gerisi oda sahibindeki gibi olur
     const ben = duzD(), L = oda.son ? B.fark(oda.son, ben) : {}; for (const k in oda.bek) if (!(oda.bek[k] <= m.ac)) L[k] = ben[k] ?? null; delete L.sure; const f = B.fark(ben, t); if ('not' in L) f.not = B.birles((oda.son && oda.son.not) || '', ben.not || '', t.not || ''); for (const k in L) if (k !== 'not') delete f[k];
@@ -707,20 +715,20 @@ function uygula(f, duzelt) { // karşıdan gelen farkı duruma ve sahneye işler
     const tahtaF = Object.fromEntries(Object.entries(f).filter(([k]) => /^[yca]\d/.test(k))); if (Object.keys(tahtaF).length) { const isl = s => JSON.stringify(B.duzelt(B.yaz({ damga: {}, ...JSON.parse(s) }, tahtaF), tahtaF), ['yer', 'carpi', 'aday', ...Array.from({ length: 100 }, (_, i) => String(i))]); gecmis = gecmis.map(isl); gelecek = gelecek.map(isl); }
     if (!acik) { if (isik) d.isik = true; if (f.parca) kayit.parca[v.id] = 1; tahtaKur(); tahtaG.visible = false; $('#sure').textContent = saat(d.sure); return kaydet(); }
     if (d.bitti && !eskiB && surukle != null) { surukle = bas = null; alan.style.cursor = ''; }
-    if (d.bitti && !eskiB && d.devir === 'sonuc') { d.bitti = false; d.yer = eskiY; if (soru.open) soru.close(); sonucuGoster(); $('#durum').textContent = 'Arkadaşın davayı devretti. Dosya kapanıyor...'; return; }
-    if (eskiB && !d.bitti) { gecmis = []; gelecek = []; secili = null; arac = 'yerlestir'; tahtaKur(); if (sekme === 'ifade') sekmeCiz('ifade'); de('Arkadaşın dosyayı yeniden açtı.', 'iyi'); }
+    if (d.bitti && !eskiB && d.devir === 'sonuc') { d.bitti = false; d.yer = eskiY; if (soru.open) soru.close(); sonucuGoster(); $('#durum').textContent = 'Eşin davayı devretti. Dosya kapanıyor...'; return; }
+    if (eskiB && !d.bitti) { gecmis = []; gelecek = []; secili = null; arac = 'yerlestir'; tahtaKur(); if (sekme === 'ifade') sekmeCiz('ifade'); de('Eşin dosyayı yeniden açtı.', 'iyi'); }
     else {
-      let oynadi = false; v.kisiler.forEach((_, p) => { if (eskiY[p] !== d.yer[p]) { oynadi = true; if (oda.uzak.s === p) oda.uzak.s = null; if (p !== surukle) tasGit(p); } }); if (oynadi && arac === 'sucla') { arac = 'yerlestir'; if (!d.bitti) de('Arkadaşın bir taşı oynattı.'); }
+      let oynadi = false; v.kisiler.forEach((_, p) => { if (eskiY[p] !== d.yer[p]) { oynadi = true; if (oda.uzak.s === p) oda.uzak.s = null; if (p !== surukle) tasGit(p); } }); if (oynadi && arac === 'sucla') { arac = 'yerlestir'; if (!d.bitti) de('Eşin bir taşı oynattı.'); }
       for (const c of [...tahta.carpi.keys()]) if (!d.carpi.includes(c)) carpiSil(c); let yeni = false; for (const c of d.carpi) if (!tahta.carpi.has(c)) { carpiKoy(c); yeni = true; } if (yeni) Ses.carpi();
     }
     if (isik) { isikYak(); de(`Işıklar geldi! ${v.odalar[v.kural.karanlik].ad} artık görünüyor.`, 'iyi'); }
-    if (sekme === 'ifade') { for (const k in f) if (/^g\d/.test(k)) { const e = $(`.kisi[data-p="${k.slice(1)}"] .damga`), g = d.damga[k.slice(1)] || 0; if (e) { e.className = 'damga d' + g; e.textContent = damgalar()[g] || damgalar()[0]; } } if (!!d.yalanciB !== yal) { const y = $('#icerik').scrollTop; sekmeCiz('ifade'); $('#icerik').scrollTop = y; if (d.yalanciB) de(`Arkadaşın yalancıyı buldu: ${v.kisiler[v.kural.yalanci].ad}.`, 'iyi'); } }
+    if (sekme === 'ifade') { for (const k in f) if (/^g\d/.test(k)) { const e = $(`.kisi[data-p="${k.slice(1)}"] .damga`), g = d.damga[k.slice(1)] || 0; if (e) { e.className = 'damga d' + g; e.textContent = damgalar()[g] || damgalar()[0]; } } if (!!d.yalanciB !== yal) { const y = $('#icerik').scrollTop; sekmeCiz('ifade'); $('#icerik').scrollTop = y; if (d.yalanciB) de(`Eşin yalancıyı buldu: ${v.kisiler[v.kural.yalanci].ad}.`, 'iyi'); } }
     if (d.not !== eskiN) { const t = $('#defter'); if (t) { const [i, s, e] = B.kesit(t.value, d.not), k = x => x <= i ? x : x >= i + s ? x + e.length - s : i + e.length, a = k(t.selectionStart), b = k(t.selectionEnd), y = t.scrollTop, o = document.activeElement === t; t.value = d.not; if (o) t.setSelectionRange(a, b); t.scrollTop = y; } }
     if ('sure' in f) $('#sure').textContent = saat(d.sure);
     if (d.bitti && !eskiB) { secili = null; arac = 'yerlestir'; imlecGoster(null); if (soru.open) soru.close(); }
     isaretCiz(); kaydet(); kartlar(); arayuz(); if (!$('#durum').className) bilgi(imlec);
     if (f.parca && !kayit.parca[v.id]) { if (tahta.parca) parcaAl(); else kayit.parca[v.id] = 1; }
-    if (d.bitti && !eskiB) { de('Arkadaşın katili buldu!', 'iyi'); final(katil()); }
+    if (d.bitti && !eskiB) { de('Eşin katili buldu!', 'iyi'); final(katil()); }
   } finally { if (oda) oda.uyg = false; }
 }
 
@@ -800,7 +808,11 @@ function dongu(z) {
   try { await Promise.all(['40px Abril', '600 20px Caveat', '400 17px Alegreya', '700 17px Alegreya', '800 17px Alegreya'].map(f => document.fonts.load(f, 'AaİışğĞŞ'))); } catch { }
   { const m = location.hash.match(/^#dava=(.+)/), y = m && await Atolye.koddan(m[1]); if (y) { ozelEkle(y); kayit.id = y.id; history.replaceState(null, '', location.pathname + location.search); } }
   vakaSec((kayit.id !== 'gizli' || gizliAcik() || durumu(kayit.vaka.gizli)) && bul(kayit.id) || VAKALAR[0]); olcul(); tahtaKur(); tahtaG.visible = false; arayuz(); requestAnimationFrame(dongu);
-  if (ODA) { $('#ac').disabled = true; $('#girisY').textContent = DURUM.baglaniyor; $('#girisT').hidden = false; odaAc(false, ODA); } else { let k = null; try { k = sessionStorage.getItem('odada-oda'); } catch { } if (k && B.olur()) odaAc(true, k); }
+  $('#tekG').onclick = () => { location.hash = 'tek'; location.reload(); };
+  if (LINKTEN && LINKTEN === hafiza.al('odada-oda')) { // kendi linkine tıkladı: oda başka sekmede açık değilse sahibi olarak aç
+    let dolu = false; try { dolu = (await navigator.locks.query()).held.some(l => l.name === 'odada-oda'); } catch { } if (!dolu) { hafiza.yaz('odada-konuk', ''); hafiza.yaz('odada-oda-kapali', ''); location.replace(location.pathname + location.search); return; }
+  } else if (LINKTEN) hafiza.yaz('odada-konuk', LINKTEN);
+  if (ODA) { $('#ac').disabled = true; $('#girisY').textContent = DURUM.baglaniyor; $('#girisT').hidden = false; odaAc(false, ODA); } else { if (TEKBASINA) history.replaceState(null, '', location.pathname + location.search); if (hafiza.al('odada-oda') && !hafiza.al('odada-oda-kapali') && B.olur()) kilitle(odamiAc); }
   if (/[#&]deneme$/.test(location.hash)) globalThis.__oyun = { get v() { return v; }, get d() { return d; }, get u() { return u; }, goz, yer: () => yer, cozum, katil, yerlestir, vakaAc, suclaBasla, sucla, get mesgul() { return mesgul; }, get film() { return film; }, cizer, sorgula, parcaAl, isikDene, bul, get tahta() { return tahta; }, get kayit() { return kayit; }, get oda() { return oda; }, duzD, sec, carpiDegis, kaldir, tasGit, get gecmis() { return gecmis; }, get acik() { return acik; }, kaydet, final, karanlikMi, ipucuVer, ozeller, tasEkran: (x, z) => [yer.cx + x * u, yer.cy + z * u], kx: c => kx(c), kz: c => kz(c) };
 })();
 }
