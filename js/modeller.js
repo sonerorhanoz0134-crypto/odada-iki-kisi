@@ -4,25 +4,27 @@ globalThis.Modeller = (() => {
   const T = THREE, PI = Math.PI;
   const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .02 });
   const matIsik = new T.MeshBasicMaterial({ vertexColors: true });
-  const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _c = new T.Color();
+  const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _c = new T.Color(), _v = new T.Vector3(), _o = new T.Vector3();
+  const _n = new T.Matrix3(), duzle = geo => { if (!geo._duz) { const g = geo.index ? geo.toNonIndexed() : geo; geo._duz = [g.attributes.position.array, g.attributes.normal.array]; } return geo._duz; }; // parça dizileri bir kez açılır
   class Yigin {
-    constructor() { this.p = []; this.n = []; this.c = []; }
+    constructor() { this.u = 0; this.P = new Float32Array(6000); this.N = new Float32Array(6000); this.C = new Float32Array(6000); }
     // k: konum [x,y,z], d: dönüş [x,y,z], o: ölçek
     ekle(geo, renk, k = [0, 0, 0], d = [0, 0, 0], o = [1, 1, 1]) {
       if (typeof o === 'number') o = [o, o, o];
-      const g = (geo.index ? geo.toNonIndexed() : geo.clone());
-      _m.compose(new T.Vector3(...k), _q.setFromEuler(_e.set(...d)), new T.Vector3(...o)); g.applyMatrix4(_m); _c.set(renk);
-      const P = g.attributes.position.array, N = g.attributes.normal.array;
-      for (let i = 0; i < P.length; i++) { this.p.push(P[i]); this.n.push(N[i]); }
-      for (let i = 0; i < P.length; i += 3) this.c.push(_c.r, _c.g, _c.b);
-      g.dispose(); return this;
+      const [p, q] = duzle(geo), L = p.length; if (this.u + L > this.P.length) { const b = Math.max(this.u + L, this.P.length * 2); for (const a of ['P', 'N', 'C']) { const y = new Float32Array(b); y.set(this[a].subarray(0, this.u)); this[a] = y; } }
+      const m = _m.compose(_v.set(...k), _q.setFromEuler(_e.set(...d)), _o.set(...o)).elements, r = _n.getNormalMatrix(_m).elements, P = this.P, N = this.N, C = this.C; _c.set(renk); const cr = _c.r, cg = _c.g, cb = _c.b;
+      for (let i = 0, j = this.u; i < L; i += 3, j += 3) {
+        const x = p[i], y = p[i + 1], z = p[i + 2], a = q[i], b = q[i + 1], c = q[i + 2]; P[j] = m[0] * x + m[4] * y + m[8] * z + m[12]; P[j + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[j + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+        const X = r[0] * a + r[3] * b + r[6] * c, Y = r[1] * a + r[4] * b + r[7] * c, Z = r[2] * a + r[5] * b + r[8] * c, h = 1 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1); N[j] = X * h; N[j + 1] = Y * h; N[j + 2] = Z * h; C[j] = cr; C[j + 1] = cg; C[j + 2] = cb;
+      }
+      this.u += L; return this;
     }
     ag(isik) {
       const g = new T.BufferGeometry();
-      for (const [a, v] of [['position', this.p], ['normal', this.n], ['color', this.c]]) g.setAttribute(a, new T.Float32BufferAttribute(v, 3));
+      for (const [a, v] of [['position', this.P], ['normal', this.N], ['color', this.C]]) g.setAttribute(a, new T.BufferAttribute(v.slice(0, this.u), 3));
       const m = new T.Mesh(g, isik ? matIsik : mat); m.castShadow = !isik; m.receiveShadow = !isik; return m;
     }
-    get bos() { return !this.p.length; }
+    get bos() { return !this.u; }
   }
   const bellek = {}, tut = (k, f) => bellek[k] || (bellek[k] = f());
   const kutu = (w, h, d) => tut('k' + [w, h, d], () => {
@@ -31,8 +33,8 @@ globalThis.Modeller = (() => {
     const g = new T.ExtrudeGeometry(s, { depth: Math.max(.001, d - 2 * r), bevelThickness: r, bevelSize: r, bevelSegments: 2, curveSegments: 1 });
     g.translate(0, 0, -(d - 2 * r) / 2); return g;
   });
-  const sil = (a, b, h, n = 18) => tut('s' + [a, b, h, n], () => new T.CylinderGeometry(a, b, h, n));
-  const kure = r => tut('u' + r, () => new T.SphereGeometry(r, 18, 14));
+  const sil = (a, b, h, n = 18) => tut('s' + [a, b, h, n], () => new T.CylinderGeometry(a, b, h, Math.max(a, b) < .07 ? Math.min(n, 10) : n));
+  const kure = r => tut('u' + r, () => r < .06 ? new T.SphereGeometry(r, 10, 7) : r < .16 ? new T.SphereGeometry(r, 14, 10) : new T.SphereGeometry(r, 18, 14));
   const yari = r => tut('y' + r, () => new T.SphereGeometry(r, 20, 10, 0, PI * 2, 0, PI / 2));
   const koni = (r, h, n = 18) => tut('o' + [r, h, n], () => new T.ConeGeometry(r, h, n));
   const halka = (r, t, a = PI * 2) => tut('h' + [r, t, a], () => new T.TorusGeometry(r, t, 8, 24, a));

@@ -43,13 +43,14 @@ const oynat = (sure, f, e = E.cik, bekle = 0, anahtar) => new Promise(bit => {
 });
 
 /* ---------- sahne ---------- */
+const DOKUN = matchMedia('(pointer: coarse)').matches; // telefon ve tablet
 const cizer = new T.WebGLRenderer({ canvas: $('#tuval'), antialias: true });
-cizer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 820 ? 1.75 : 2));
-cizer.shadowMap.enabled = true; cizer.shadowMap.type = T.PCFSoftShadowMap;
+const ORAN_TAM = Math.min(devicePixelRatio, innerWidth < 820 ? 1.75 : 2); cizer.setPixelRatio(ORAN_TAM);
+cizer.debug.checkShaderErrors = false; cizer.shadowMap.enabled = true; cizer.shadowMap.autoUpdate = false; cizer.shadowMap.type = T.PCFSoftShadowMap;
 const sahne = new T.Scene(); sahne.background = new T.Color('#2a171f');
 const kam = new T.PerspectiveCamera(); kam.rotation.set(-PI / 2, 0, 0); kam.matrixAutoUpdate = true;
 const gok = new T.HemisphereLight('#ffffff', '#cbbdb8', 1.6), gunes = new T.DirectionalLight('#fff8f0', 1.7);
-gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .02; gunes.shadow.radius = 5;
+gunes.castShadow = true; gunes.shadow.mapSize.setScalar(DOKUN ? 1024 : 2048); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .02; gunes.shadow.radius = 5;
 const spot = new T.SpotLight('#fff0cf', 0, 0, .13, .5, 0); spot.position.set(0, 14, 3);
 const p1 = new T.PointLight('#fff', 0, 13, 1.5), p2 = new T.PointLight('#fff', 0, 13, 1.5); // açılış filmlerinin lambaları, oyunda kapalı
 sahne.add(gok, gunes, gunes.target, spot, spot.target, p1, p2);
@@ -165,9 +166,9 @@ function kamerayiKur() {
 }
 
 /* ---------- portreler ---------- */
-const portreler = {};
+const portreler = {}, anahtarP = k => [k.ad, k.renk, k.govde, k.sac, k.sapka, k.el, k.ten].join();
 function portre(k) {
-  const anh = [k.ad, k.renk, k.govde, k.sac, k.sapka, k.el, k.ten].join(); if (portreler[anh]) return portreler[anh];
+  const anh = anahtarP(k); if (portreler[anh]) return portreler[anh];
   if (!ikinci) { const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(220, 240, false); const s = new T.Scene(), i = new T.DirectionalLight('#fff4e4', 2.2); i.position.set(-2, 3, 4); s.add(new T.HemisphereLight('#fff', '#d8c4ba', 2), i); const c = new T.PerspectiveCamera(20, 220 / 240, .1, 20); c.position.set(0, 1.25, 3.55); c.lookAt(0, .7, 0); ikinci = { r, s, c }; }
   const f = MO.karakter(k); f.rotation.y = -.22; f.ic.rotation.x = 0; ikinci.s.add(f); ikinci.r.render(ikinci.s, ikinci.c); ikinci.s.remove(f); f.traverse(o => o.geometry && o.geometry.dispose());
   return portreler[anh] = ikinci.r.domElement.toDataURL();
@@ -785,7 +786,7 @@ async function tekrarIzle() { if (mesgul) return; mesgul = true; secili = null; 
 function vakaSec(x) { if (oda) oda.son = null; v = x; gok.color.set(Atmosfer.tonu(v)); h = M.hazirla(v); kayit.id = v.id; d = kayit.vaka[v.id] = Object.assign(bosDurum(), kayit.vaka[v.id]); gecmis = []; gelecek = []; secili = null; arac = 'yerlestir'; imlec = null; $('#baslik').textContent = v.ad; $('#sure').textContent = saat(d.sure); kaydet(); }
 async function vakaAc(i) {
   const y = typeof i === 'number' ? VAKALAR[i] : i, sira = x => x === GIZLI ? 50 : x === BONUS ? 2.5 : VAKALAR.includes(x) ? VAKALAR.indexOf(x) : 60; if (mesgul || !y) return; if (y === v) { ara = false; sekmeCiz('ifade'); return filmli() ? tekrarIzle() : undefined; } mesgul = true; ara = false; const ileri = sira(y) >= sira(v); Atmosfer.dur(.6); document.body.classList.add('gecis'); await kabart(false);
-  vakaSec(y); vakaBildir(); if (oda) oda.takip = false; olcul(); $('#durum').className = ''; bilgi(); arayuz(); await yaprakCevir(ileri); tahtaKur(); sekmeCiz('ifade'); if (filmli()) { document.body.classList.replace('gecis', 'film'); await filmOynat(); } else { document.body.classList.remove('gecis'); atmosSes(); await kabart(true); } mesgul = false; bilgi(); arayuz(); uyar(); if (d.devir === 'acik') de('Açık dosyana döndün, kaldığın yerden devam et.', 'iyi');
+  vakaSec(y); vakaBildir(); if (oda) oda.takip = false; olcul(); $('#durum').className = ''; bilgi(); arayuz(); await yaprakCevir(ileri); tahtaKur(); await nefes(); await portreHazirla(); sekmeCiz('ifade'); await nefes(); if (filmli()) { document.body.classList.replace('gecis', 'film'); await filmOynat(); } else { document.body.classList.remove('gecis'); atmosSes(); await kabart(true); } mesgul = false; bilgi(); arayuz(); uyar(); if (d.devir === 'acik') de('Açık dosyana döndün, kaldığın yerden devam et.', 'iyi');
 }
 async function kitapAc(vakalar) {
   if (acik || $('#ac').disabled) return; $('#ac').disabled = true; isikAyar(1); Ses.acik = kayit.ses; Ses.kapak(); document.body.classList.add('gecis'); document.body.classList.remove('kapali'); sekmeCiz('ifade');
@@ -836,8 +837,22 @@ function dersCik(hemen) { if (hemen) try { sessionStorage.setItem('odada-hemen',
 $('#dersD').onclick = () => { if (ders && dersA().dev && !mesgul) dersIleri(); }; $('#dersC').onclick = () => dersCik();
 let bk; addEventListener('resize', () => { clearTimeout(bk); bk = setTimeout(() => { if (v) olcul(); }, 120); cizer.setSize(innerWidth, innerHeight, false); });
 
+/* ---------- hız ----------
+   Hareket varken tam hız; hiçbir şey oynamıyorsa telefonda yarı hız ve seyrek gölge. Cihaz yetişemezse çözünürlük kademeli iner. */
+let sonKare = 0, sonDok = 0, kareNo = 0, sonEn = ""; for (const o of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(o, () => { sonDok = performance.now(); }, { passive: true });
+const nefes = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); // uzun işlerin arasında ekrana soluk aldırır
+async function portreHazirla(y = v) { for (const k of y.kisiler) { if (y !== v) return; if (!portreler[anahtarP(k)]) { portre(k); await nefes(); } } }
+const ORAN = [1, .78, .6], hiz = { son: 0, t: 0, n: 0, k: 0, once: 0, dur: false };
+function hizOlc(z) {
+  const f = z - hiz.son; hiz.son = z; if (hiz.dur || f > 250 || f <= 0 || mesgul && !film) return; hiz.t += f; if (++hiz.n < 90) return; const o = hiz.t / hiz.n; hiz.t = hiz.n = 0;
+  const ayar = k => { hiz.k = k; cizer.setPixelRatio(ORAN_TAM * ORAN[k]); };
+  if (hiz.once && o > hiz.once * .88) { ayar(Math.max(0, hiz.k - 1)); hiz.dur = true; } else if (o > 26 && hiz.k < ORAN.length - 1) { hiz.once = o; ayar(hiz.k + 1); } else hiz.once = 0; // işe yaramadıysa (pil tasarrufu gibi) geri al
+}
+
 function dongu(z) {
-  requestAnimationFrame(dongu); const dt = Math.min(.05, (z - simdi) / 1000); simdi = z; const s = z / 1000;
+  requestAnimationFrame(dongu); hizOlc(z); const canli = isler.size || film || Sorgu.acik || surukle != null || secili != null || performance.now() - sonDok < 500 || !!(oda && oda.uzak.hx !== undefined);
+  const en = cizer.domElement.width + "x" + cizer.domElement.height; if (en === sonEn && z - sonKare < (canli || !DOKUN ? 10.5 : 28)) return; sonEn = en; // boyut değişince tuval silinir, kare atlanmaz
+  sonKare = z; cizer.shadowMap.needsUpdate = !!canli || ++kareNo % 3 === 0; const dt = Math.min(.05, (z - simdi) / 1000); simdi = z; const s = z / 1000;
   for (const i of [...isler]) { if (!isler.has(i)) continue; const t = Math.min(1, (performance.now() - i.b) / i.sure); if (t < 0) continue; i.f(t >= 1 ? i.e(1) : i.e(t)); if (t >= 1) { isler.delete(i); i.bit(); } }
   if (Sorgu.acik) return Sorgu.kare(); const W = goz.x1 - goz.x0; if (!AZ && !film) { goz.px += (fx * W * .1 - goz.px) * .06; goz.pz += (fz * W * .05 - goz.pz) * .06; }
   if (tahta && tahtaG.visible && !film) tahta.tas.forEach((f, p) => {
