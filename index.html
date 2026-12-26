@@ -5,6 +5,9 @@
 <title>Odada İki Kişi</title>
 <meta name="claude:search" content="Türkçe, üç boyutlu bir cinayet bulmacası oyunu. Masadaki kitap açılır; sol sayfada şüphelilerin ifadeleri ve not defteri, sağ sayfada pop-up kitap gibi yükselen harita vardır. Oyuncu farklı karakterleri satranç taşı gibi karelere yerleştirir, çarpı ve aday işaretleri koyar, kurbanla odada yalnız kalan katili bulur. Kolaydan uzmana elli vaka, uzayda geçen bir bonus vaka, gizli bir son dosya, sorgu odası ve arkadaşlarının adlarıyla kendi vakanı yapma bölümü vardır. Sudoku ve dedektiflik karışımı mantık oyunu.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Odada İki Kişi">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body class="kapali">
@@ -12,6 +15,7 @@
 
 <div id="giris">
   <button id="ac" type="button">Kitabı aç</button>
+  <button id="tamG" type="button"></button>
   <p id="girisT" hidden><b id="girisY" role="status"></b></p>
   <p>Şüphelileri yerleştir. Kurbanla aynı odada yalnız kalan kişi katildir.</p>
 </div>
@@ -34,6 +38,7 @@
       <button type="button" class="ikon" id="birlikteD" title="Birlikte oyna" aria-label="Birlikte oyna"></button>
       <button type="button" class="ikon" id="bakis" title="Bakış açısını değiştir" aria-label="Bakış açısını değiştir"></button>
       <button type="button" class="ikon" id="sesD" title="Sesi aç veya kapat" aria-label="Sesi aç veya kapat"></button>
+      <button type="button" class="ikon" id="tamD"></button>
     </header>
     <div id="araclar" role="toolbar" aria-label="Araçlar"></div>
     <div id="alan" tabindex="0" aria-label="Harita. Ok tuşlarıyla gez, baş harfle kişi seç, Enter ile yerleştir, X ile çarpı koy."></div>
