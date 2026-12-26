@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Odada İki Kişi</title>
+<meta name="claude:search" content="Türkçe, üç boyutlu bir cinayet bulmacası oyunu. Masadaki kitap açılır; sol sayfada şüphelilerin ifadeleri ve not defteri, sağ sayfada pop-up kitap gibi yükselen harita vardır. Oyuncu farklı karakterleri satranç taşı gibi karelere yerleştirir, çarpı ve aday işaretleri koyar, kurbanla odada yalnız kalan katili bulur. Kolaydan uzmana elli vaka, uzayda geçen bir bonus vaka, gizli bir son dosya, sorgu odası ve arkadaşlarının adlarıyla kendi vakanı yapma bölümü vardır. Sudoku ve dedektiflik karışımı mantık oyunu.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body class="kapali">
+<canvas id="tuval" aria-hidden="true"></canvas>
+
+<div id="giris">
+  <button id="ac" type="button">Kitabı aç</button>
+  <p id="girisT" hidden><b id="girisY" role="status"></b></p>
+  <p>Şüphelileri yerleştir. Kurbanla aynı odada yalnız kalan kişi katildir.</p>
+</div>
+
+<main id="kitap">
+  <section id="sol" aria-label="Sol sayfa">
+    <nav id="sekmeler" role="tablist">
+      <button type="button" role="tab" data-s="ifade">İfadeler</button>
+      <button type="button" role="tab" data-s="not">Not defteri</button>
+      <button type="button" role="tab" data-s="vaka">Vakalar</button>
+      <button type="button" role="tab" data-s="kural">Kurallar</button>
+    </nav>
+    <div id="icerik" tabindex="-1"></div>
+  </section>
+  <section id="sag" aria-label="Sağ sayfa">
+    <header>
+      <h1 id="baslik"></h1>
+      <span id="sure" title="Geçen süre">00:00</span>
+      <button type="button" id="devret"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3zM10 14h7M14 11l3 3-3 3"/></svg><span><span class="gen">Davayı </span>devret</span></button>
+      <button type="button" class="ikon" id="birlikteD" title="Birlikte oyna" aria-label="Birlikte oyna"></button>
+      <button type="button" class="ikon" id="bakis" title="Bakış açısını değiştir" aria-label="Bakış açısını değiştir"></button>
+      <button type="button" class="ikon" id="sesD" title="Sesi aç veya kapat" aria-label="Sesi aç veya kapat"></button>
+    </header>
+    <div id="araclar" role="toolbar" aria-label="Araçlar"></div>
+    <div id="alan" tabindex="0" aria-label="Harita. Ok tuşlarıyla gez, baş harfle kişi seç, Enter ile yerleştir, X ile çarpı koy."></div>
+    <div id="alt"><p id="durum" role="status" aria-live="polite"></p><button type="button" id="sorguD" hidden>Sorguya çek</button></div>
+  </section>
+</main>
+
+<div id="film" hidden role="region" aria-label="Açılış animasyonu">
+  <div id="fani"></div><div id="fpen"></div><i class="serit"></i><i class="serit alt"></i>
+  <p id="falt" aria-live="polite"></p>
+  <div id="fkisi"><b></b><span></span></div>
+  <div id="fbas"></div><b id="fges" hidden>O gece</b>
+  <button type="button" id="fses" aria-label="Sesi aç veya kapat" title="Sesi aç veya kapat"></button><button type="button" id="gec">Geç</button>
+</div>
+<div id="sorgu" hidden role="dialog" aria-modal="true" aria-labelledby="sorguAd">
+  <div id="sorguKisi"><b id="sorguAd"></b><span id="sorguIs"></span></div>
+  <button type="button" id="sorguKapat">Masadan kalk</button>
+  <div id="sorguAlt"><p id="sorguSoz" aria-hidden="true"></p><p id="sorguOku" class="gizli" aria-live="polite"></p><small id="sorguNot"></small><div id="sorguTuslar"></div></div>
+</div>
+<dialog id="soru" aria-labelledby="soruBaslik"></dialog>
+<div id="son" hidden role="dialog" aria-modal="true" aria-labelledby="sonBaslik"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/mantik.js"></script>
+<script src="js/vakalar.js"></script>
+<script src="js/vakalar2.js"></script>
+<script src="js/ozel.js"></script>
+<script src="js/gizli.js"></script>
+<script src="js/bonus.js"></script>
+<script src="js/komplo.js"></script>
+<script src="js/uretec.js"></script>
+<script src="js/atolye.js"></script>
+<script src="js/modeller.js"></script>
+<script src="js/ses.js"></script>
+<script src="js/calgi.js"></script>
+<script src="js/acilis.js"></script>
+<script src="js/filmler.js"></script>
+<script src="js/filmler2.js"></script>
+<script src="js/filmler3.js"></script>
+<script src="js/filmler4.js"></script>
+<script src="js/filmler5.js"></script>
+<script src="js/kapanis.js"></script>
+<script src="js/atmosfer.js"></script>
+<script src="js/sorgu.js"></script>
+<script src="js/birlikte.js"></script>
+<script src="js/oyun.js"></script>
+</body>
+</html>
