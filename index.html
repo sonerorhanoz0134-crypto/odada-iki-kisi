@@ -8,17 +8,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Odada İki Kişi">
-<link rel="stylesheet" href="stil.css?v=4">
+<link rel="stylesheet" href="stil.css?v=5">
 </head>
 <body class="kapali">
 <canvas id="tuval" aria-hidden="true"></canvas>
 
 <div id="giris">
-  <button id="ac" type="button">Kitabı aç</button>
-  <button id="tamG" type="button"></button>
+  <nav id="menu" aria-label="Ana menü">
+    <button id="ac" type="button"><b>Kitabı aç</b><small></small></button>
+    <button id="mOgren" type="button"><b>Nasıl oynanır?</b><small>Kısa alıştırma</small></button>
+    <button id="mVaka" type="button"><b>Vakalar</b><small></small></button>
+    <button id="mBir" type="button"><b>Birlikte oyna</b><small></small></button>
+  </nav>
+  <div id="ust"><button id="mSes" type="button"></button><button id="tamG" type="button"></button></div>
   <p id="girisT" hidden><b id="girisY" role="status"></b></p>
   <button id="tekG" type="button" hidden>Şimdilik tek başına aç</button>
-  <p>Şüphelileri yerleştir. Kurbanla aynı odada yalnız kalan kişi katildir.</p>
+  <p id="ozet">Şüphelileri yerleştir. Kurbanla aynı odada yalnız kalan kişi katildir.</p>
 </div>
 
 <main id="kitap">
@@ -28,7 +33,9 @@
       <button type="button" role="tab" data-s="not">Not defteri</button>
       <button type="button" role="tab" data-s="vaka">Vakalar</button>
       <button type="button" role="tab" data-s="kural">Kurallar</button>
+      <button type="button" id="evD" title="Ana menü" aria-label="Ana menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button>
     </nav>
+    <div id="ders" hidden role="region" aria-label="Öğretici"><i><b id="dersI"></b></i><p id="dersY" role="status" aria-live="polite"></p><div><button type="button" id="dersD">Devam</button><span id="dersN"></span><button type="button" id="dersC">Alıştırmadan çık</button></div></div>
     <div id="icerik" tabindex="-1"></div>
   </section>
   <section id="sag" aria-label="Sağ sayfa">
@@ -74,7 +81,7 @@
 <script src="js/atolye.js"></script>
 <script src="js/modeller.js"></script>
 <script src="js/ses.js"></script>
-<script src="js/calgi.js"></script>
+<script src="js/calgi.js?v=5"></script>
 <script src="js/acilis.js"></script>
 <script src="js/filmler.js"></script>
 <script src="js/filmler2.js"></script>
@@ -84,7 +91,8 @@
 <script src="js/kapanis.js"></script>
 <script src="js/atmosfer.js"></script>
 <script src="js/sorgu.js"></script>
+<script src="js/ogretici.js?v=5"></script>
 <script src="js/birlikte.js?v=3"></script>
-<script src="js/oyun.js?v=4"></script>
+<script src="js/oyun.js?v=5"></script>
 </body>
 </html>

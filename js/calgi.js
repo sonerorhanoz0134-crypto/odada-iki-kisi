@@ -4,7 +4,7 @@ globalThis.Calgi = (() => {
   const DUZEY = .6, BIN = 2.6; // genel düzey, iki tur arasında üst üste binen saniye
   const MEKAN = ['kosk', 'vapur', 'yayla', 'gazete', 'okul', 'otel', 'tiyatro', 'kosu']; // oyuncunun yaptığı vakalar, Atolye.MEKAN sırası
   // kendi parçası hazır olanlar; ötekiler çalgısı en yakın olanı kullanır. Yeni dosya eklenince adını buraya yaz.
-  const HAZIR = new Set('bag bakkal banka berber cicek ciftlik degirmen eczane firin galeri gazete gozlemevi hamam istasyon kitapci kosk kosu liman muze okul pansiyon pastane piknik radyo saatci sirk terzihane tren uzay vapur yali yayla'.split(' ')), YAKIN = { kutu: 'saatci', marimba: 'cicek', piyano: 'kitapci', ud: 'bag', akordeon: 'terzihane', org: 'pansiyon', tel: 'kosk' };
+  const HAZIR = new Set('ada akademi antika bag bakkal banka berber casus cicek ciftlik degirmen eczane fener film firin galeri gazete gizli gozlemevi hamam hastane istasyon kamp kazi kitapci kosk kosu kumarhane laboratuvar liman manastir metro muze okul operada otel pansiyon pastane piknik radyo saatci saray sirk terzihane tiyatro tren ucak uzay vapur yali yayla yilbasi'.split(' ')), YAKIN = { kutu: 'saatci', marimba: 'cicek', piyano: 'kitapci', ud: 'bag', akordeon: 'terzihane', org: 'pansiyon', tel: 'kosk' };
   const ad = v => { const x = v.ozelVaka ? MEKAN[v.mekan] || 'kosk' : v.id, F = Acilis.FILM[x]; return HAZIR.has(x) ? x : YAKIN[F && F.ses && F.ses.calgi] || 'kosk'; };
   let l = [], id = '', acik = true, kisik = 1, zmn = 0;
   const ekle = (x, ses) => { const a = new Audio(`muzik/${x}.mp3`); a.preload = 'auto'; a.volume = ses; const o = { a, x, ses, son: false, dolu: false }; l.push(o); cal(o); return o; };
