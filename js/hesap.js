@@ -30,14 +30,14 @@ globalThis.Hesap = (() => {
   /* ---- birleştirme: son eşitlemeye göre yalnız bir tarafta değişen vaka o taraftan alınır; ikisi de değiştiyse çözülmüş, o da eşitse ilerlemiş olan kalır */
   const puan = d => !d ? -1 : (d.bitti && d.devir !== 'sonuc' ? 2e6 : d.bitti ? 1e6 : 0) + Object.keys(d.yer || {}).length * 1000 + (d.carpi || []).length * 30 + (d.not || '').length + Math.min(900, d.sure || 0);
   function birles(ben, su, temel) {
-    const o = { vaka: {}, parca: { ...su.parca, ...ben.parca }, ozel: [] }, T = temel || { vaka: {}, ozel: [] };
+    const o = { vaka: {}, parca: { ...su.parca, ...ben.parca }, ozel: [], gun: { ...su.gun, ...ben.gun }, snr: { ...su.snr, ...ben.snr }, bas: [...new Set([...(su.bas || []), ...(ben.bas || [])])].sort(), enSeri: Math.max(su.enSeri || 0, ben.enSeri || 0) }, T = temel || { vaka: {}, ozel: [] };
     for (const id of new Set([...Object.keys(ben.vaka), ...Object.keys(su.vaka)])) {
       const a = ben.vaka[id], b = su.vaka[id], t = T.vaka[id]; const y = ayni(a, b) ? a : temel && ayni(b, t) ? a : temel && ayni(a, t) ? b : puan(b) > puan(a) ? b : a; if (y) o.vaka[id] = y;
     }
     const kod = x => JSON.stringify(x), be = ben.ozel.map(kod), se = su.ozel.map(kod), te = (T.ozel || []).map(kod);
     for (const x of new Set([...be, ...se])) if (be.includes(x) && se.includes(x) || !te.includes(x)) o.ozel.push(JSON.parse(x)); return o;
   }
-  const temiz = x => { const o = x && typeof x === 'object' ? x : {}, n = y => y && typeof y === 'object' && !Array.isArray(y) ? y : {}; return { vaka: n(o.vaka), parca: n(o.parca), ozel: Array.isArray(o.ozel) ? o.ozel : [] }; };
+  const temiz = x => { const o = x && typeof x === 'object' ? x : {}, n = y => y && typeof y === 'object' && !Array.isArray(y) ? y : {}; return { vaka: n(o.vaka), parca: n(o.parca), ozel: Array.isArray(o.ozel) ? o.ozel : [], gun: n(o.gun), snr: n(o.snr), bas: Array.isArray(o.bas) ? [...o.bas].sort() : [], enSeri: +o.enSeri || 0 }; };
   const yol = () => BELGE + h.uid + '/oyun/odada';
   // al(): buradaki kayıt; degisti(yeni): birleşmiş kaydı buraya alan işlevi verir, şu an alınamazsa boş. Dönen: true eşitlendi
   async function tur(al, degisti) {

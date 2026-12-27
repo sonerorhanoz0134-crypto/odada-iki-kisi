@@ -43,8 +43,8 @@ globalThis.Atolye = (() => {
     let s = null; for (const x of Uretec.kur({ n, odalar, katil: f.katil, zor: ZOR[n][1], kural, tohum: td, enCok: 10 })) { s = x; yield x.bul; if (x.en && Date.now() - t0 > sure) break; } if (!s || !s.en) return null;
     const { v, ip, kural: krl } = s.en, adlar = v.odalar, od = Object.keys(adlar).sort().map(h => MEKAN[f.mekan].odalar.split(' ').findIndex(k => ODA[k].ad === adlar[h].ad));
     const V = f.kisiler[K].ad, A = f.kisiler[f.katil].ad, ek = { nin: Mantik.nin }, dol = s2 => s2.replace(/\{V(?::(\w+))?\}/g, (_, x) => x ? ek[x](V) : V), ne = NEDEN[td % NEDEN.length];
-    const giris = f.giris || `Akşam sıradan başlamıştı: ${n} kişi, tek bir mekân. Gece bittiğinde ${V} artık aralarında değildi.`, son = f.son || `${dol(ne[1])} ${A} bunu hiç unutmadı. O akşam odada yalnız kaldıklarında hesap kapandı.`;
-    return coz2([1, f.ad, f.mekan, giris, son, f.son ? '' : ne[0], od, v.oda.join(''), v.esya.join(''), v.pencere.map(([r, s1, y]) => [r, s1, y]), krl || 0, f.kisiler.map(k => [k.ad, k.kal, k.td]), ip]);
+    const giris = f.giris || globalThis.Dil && Dil.en && `The evening had begun like any other: ${n} people in one place. By the end of the night ${V} was no longer among them.` || `Akşam sıradan başlamıştı: ${n} kişi, tek bir mekân. Gece bittiğinde ${V} artık aralarında değildi.`, son = f.son || globalThis.Dil && Dil.en && Hikaye.yazi([0, 0, td % Hikaye.SON.length], f.mekan, V, A).son || `${dol(ne[1])} ${A} bunu hiç unutmadı. O akşam odada yalnız kaldıklarında hesap kapandı.`;
+    return coz2([1, f.ad, f.mekan, giris, son, f.son ? '' : globalThis.Dil && Dil.en ? Hikaye.SON[td % Hikaye.SON.length][2] : ne[0], od, v.oda.join(''), v.esya.join(''), v.pencere.map(([r, s1, y]) => [r, s1, y]), krl || 0, f.kisiler.map(k => [k.ad, k.kal, k.td]), ip]);
   }
   /* Paketi oyunun vaka biçimine çevirir. Kod başkasından geldiği için her alan denetlenir; uymayan her şeyde null döner. */
   const TEK = ['oda', 'degil', 'ust', 'yan'], IKI = ['birlikte', 'ayri', 'kuzey', 'guney', 'bati', 'dogu'];
@@ -60,7 +60,7 @@ globalThis.Atolye = (() => {
       let kural = null; if (kr) { kural = {}; if (kr.yalanci != null) kural.yalanci = tam(kr.yalanci, 0, n - 2); for (const a of ['kilit', 'karanlik']) if (kr[a]) { sart(HR.includes(kr[a]) && kr[a].length === 1); kural[a] = kr[a]; } if (kural.karanlik) kural.esik = tam(kr.esik, 1, 6); }
       const v = { id: '', ozelVaka: true, ad: temiz(ad, 36) || 'Adsız vaka', bolum: 0, zorluk: ZOR[n][0], n, giris: temiz(giris, 260), son: temiz(son, 400), nesne: temiz(nesne, 40), mekan: mk, ipucu, odalar, oda: dil(oda), esya: dil(esya), pencere, kisiler }; if (kural) v.kural = kural;
       const g = Mantik.gercek(v), s = Mantik.coz(v, g); sart(s.tamam && Mantik.dogruMu(v, g, s.D.map(d => d[0])) && Mantik.say(v, g) === 1); if (kural && kural.yalanci != null) sart(Mantik.yalanciBul(v, ipucu) === kural.yalanci); if (kural && kural.karanlik) sart(Uretec.isik(v, ipucu) >= kural.esik);
-      Object.defineProperty(v, 'paket', { value: [1, v.ad, mk, v.giris, v.son, v.nesne, od, oda, esya, pencere, kural || 0, ks.map((k, i) => [kisiler[i].ad, k[1], k[2]]), ipucu] }); let h = 7; for (const c of JSON.stringify(v.paket)) h = (h * 31 + c.charCodeAt(0)) >>> 0; v.id = 'o' + h.toString(36); return v;
+      Object.defineProperty(v, 'paket', { value: [1, v.ad, mk, v.giris, v.son, v.nesne, od, oda, esya, pencere, kural || 0, ks.map((k, i) => [kisiler[i].ad, k[1], k[2]]), ipucu] }); let h = 7; for (const c of JSON.stringify(v.paket)) h = (h * 31 + c.charCodeAt(0)) >>> 0; v.id = 'o' + h.toString(36); return globalThis.Dil ? Dil.vaka(v) : v;
     } catch { return null; }
   }
   /* ---- kod: sıkıştırılmış JSON, yalnızca harf ve rakam ---- */

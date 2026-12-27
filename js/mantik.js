@@ -170,14 +170,31 @@ globalThis.Mantik = (() => {
   const unlu = s => INCE.has(s) ? 'e' : [...s.toLocaleLowerCase('tr')].filter(c => 'aıoueiöü'.includes(c)).pop();
   const sonUnlu = s => 'aıoueiöü'.includes(s.slice(-1).toLocaleLowerCase('tr'));
   const dar = s => ({ a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' })[unlu(s)];
-  const nin = s => s + "'" + (sonUnlu(s) ? 'n' : '') + dar(s) + 'n';
-  const den = s => s + "'" + ('fstkçşhp'.includes(s.slice(-1)) ? 't' : 'd') + ('aıou'.includes(unlu(s)) ? 'an' : 'en');
-  const yi = s => s + "'" + (sonUnlu(s) ? 'y' : '') + dar(s), ye = s => s + "'" + (sonUnlu(s) ? 'y' : '') + ('aıou'.includes(unlu(s)) ? 'a' : 'e');
+  const EN = globalThis.Dil && Dil.en;
+  const nin = s => EN ? s + '’s' : s + "'" + (sonUnlu(s) ? 'n' : '') + dar(s) + 'n';
+  const den = s => EN ? s : s + "'" + ('fstkçşhp'.includes(s.slice(-1)) ? 't' : 'd') + ('aıou'.includes(unlu(s)) ? 'an' : 'en');
+  const yi = s => EN ? s : s + "'" + (sonUnlu(s) ? 'y' : '') + dar(s), ye = s => EN ? s : s + "'" + (sonUnlu(s) ? 'y' : '') + ('aıou'.includes(unlu(s)) ? 'a' : 'e');
   const YAD = { kuzey: 'kuzey', guney: 'güney', bati: 'batı', dogu: 'doğu' };
   const SAYI = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz'];
   const buyuk = s => s[0].toLocaleUpperCase('tr') + s.slice(1);
+  // İngilizce ifadeler: kişinin adı üstte yazdığı için öznesiz
+  const EE = { s: ['sitting on', 'chair'], y: ['lying on', 'bed'], k: ['sitting in', 'armchair'], b: ['sitting on', 'bench'], h: ['standing on', 'rug'], t: ['sitting on', 'stool'], m: ['sitting on', 'cushion'], M: 'table', B: 'potted plant', R: 'bookcase', O: 'stove', F: 'barrel', S: 'crate', P: 'piano', H: 'statue', V: 'display case', A: 'tree', L: 'lamp', D: 'ship’s wheel', K: 'steel safe', N: 'fireplace', W: 'mirror', J: 'projector', C: 'fountain', T: 'counter', G: 'gramophone', U: 'well', Z: 'globe', Q: 'computer', E: 'wheelbarrow', X: 'phone booth', '?': ['in', 'dark'] };
+  if (EN) for (const e in ESYA) ESYA[e].ad = Array.isArray(EE[e]) ? EE[e][1] : EE[e];
+  const icinde = ad => (/^(Terrace|Deck|Foredeck|Aft deck|Pier|Stage|Platform|Bridge|Pitch|Field|Ring|Backstage|Stands|Snowfield|Square)$/.test(ad) ? 'on the ' : /^(Campsite|Riverside|Market place|Dig site|Customs|Tea counter)$/.test(ad) ? 'at the ' : 'in the ') + ad[0].toLowerCase() + ad.slice(1);
+  function ing(v, i, ad, cok) {
+    const n = v.n, SY = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'], art = x => cok(x) ? (/^[aeiou]/.test(ESYA[x].ad) ? 'an ' : 'a ') : 'the ', oda = o => icinde(v.odalar[o].ad).replace('on the backstage', 'backstage').replace('at the customs', 'at customs').replace('on the stands', 'in the stands');
+    switch (i[0]) {
+      case 'oda': return 'Was ' + oda(i[1]) + '.'; case 'degil': return 'Was not ' + oda(i[1]) + '.';
+      case 'ust': return 'Was ' + EE[i[1]][0] + ' ' + art(i[1]) + EE[i[1]][1] + '.'; case 'yan': return 'Was next to ' + art(i[1]) + ESYA[i[1]].ad + '.';
+      case 'pencere': return 'Was in front of a window.'; case 'yalniz': return 'Was alone in the room.'; case 'anahtar': return i[1] ? 'Had the key.' : 'Did not have the key.';
+      case 'satir': return i[1] === 0 ? 'Was in the northernmost row.' : i[1] === n - 1 ? 'Was in the southernmost row.' : `Was in row ${i[1] + 1}.`;
+      case 'sutun': return i[1] === 0 ? 'Was in the westernmost column.' : i[1] === n - 1 ? 'Was in the easternmost column.' : `Was in column ${String.fromCharCode(65 + i[1])}.`;
+      case 'birlikte': return `Was in the same room as ${ad(i[1])}.`; case 'ayri': return `Was not in the same room as ${ad(i[1])}.`;
+      default: { const y = { kuzey: 'north', guney: 'south', bati: 'west', dogu: 'east' }[i[0]], dik = YON[i[0]][0]; return i[2] ? `Was exactly ${SY[i[2]]} ${dik ? 'row' : 'column'}${i[2] > 1 ? 's' : ''} ${y} of ${ad(i[1])}.` : `Was further ${y} than ${ad(i[1])}.`; }
+    }
+  }
   function cumle(v, i) {
-    const h = hazirla(v), ad = p => v.kisiler[p].ad, cok = e => [...h.esya].filter(x => x === e).length > 1;
+    const h = hazirla(v), ad = p => v.kisiler[p].ad, cok = e => [...h.esya].filter(x => x === e).length > 1; if (EN) return ing(v, i, ad, cok);
     switch (i[0]) {
       case 'oda': return buyuk(v.odalar[i[1]].de) + 'ydı.'.replace('ı', 'aı'.includes(v.odalar[i[1]].de.slice(-1)) ? 'ı' : 'i');
       case 'degil': return buyuk(v.odalar[i[1]].de) + ' değildi.';
@@ -198,6 +215,6 @@ globalThis.Mantik = (() => {
     }
   }
   // aynı cümle, kişinin kendi ağzından
-  const ben = c => ({ 'Bulunduğu odada tek başınaydı.': 'Bulunduğum odada tek başımaydım.', 'Anahtar ondaydı.': 'Anahtar bendeydi.', 'Anahtarı yoktu.': 'Anahtarım yoktu.' })[c] || c.replace(/([ıiuü])\.$/, '$1m.');
+  const ben = c => EN ? 'I ' + c[0].toLowerCase() + c.slice(1).replace('in the room', 'in my room') : ({ 'Bulunduğu odada tek başınaydı.': 'Bulunduğum odada tek başımaydım.', 'Anahtar ondaydı.': 'Anahtar bendeydi.', 'Anahtarı yoktu.': 'Anahtarım yoktu.' })[c] || c.replace(/([ıiuü])\.$/, '$1m.');
   return { gercek, karart, tersle, yalanciBul, ben, ESYA, hazirla, tekli, ikili, iliski, coz, say, dogruMu, cumle, nin, den, yi, ye };
 })();
