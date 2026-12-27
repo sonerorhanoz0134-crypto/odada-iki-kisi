@@ -13,19 +13,20 @@
 <link rel="manifest" href="uygulama.webmanifest">
 <link rel="icon" href="simge/192.png">
 <link rel="apple-touch-icon" href="simge/180.png">
-<link rel="stylesheet" href="stil.css?v=7">
+<link rel="stylesheet" href="stil.css?v=9">
 </head>
 <body class="kapali">
 <canvas id="tuval" aria-hidden="true"></canvas>
 
 <div id="giris">
   <nav id="menu" aria-label="Ana menü">
-    <button id="ac" type="button"><b>Kitabı aç</b><small></small></button>
-    <button id="mOgren" type="button"><b>Nasıl oynanır?</b><small>Kısa alıştırma</small></button>
-    <button id="mVaka" type="button"><b>Vakalar</b><small></small></button>
-    <button id="mBir" type="button"><b>Birlikte oyna</b><small></small></button>
+    <button id="ac" type="button"></button>
+    <button id="mOgren" type="button"></button>
+    <button id="mVaka" type="button"></button>
+    <button id="mBir" type="button"></button>
+    <div id="ayak"><button id="mAyar" type="button"></button><button id="mPuan" type="button" hidden></button><button id="mOner" type="button"></button></div>
   </nav>
-  <div id="ust"><button id="kurG" type="button" hidden></button><button id="mSes" type="button"></button><button id="tamG" type="button"></button></div>
+  <div id="ust"></div>
   <p id="girisT" hidden><b id="girisY" role="status"></b></p>
   <button id="tekG" type="button" hidden>Şimdilik tek başına aç</button>
   <p id="ozet">Şüphelileri yerleştir. Kurbanla aynı odada yalnız kalan kişi katildir.</p>
@@ -99,6 +100,6 @@
 <script src="js/sorgu.js"></script>
 <script src="js/ogretici.js?v=5"></script>
 <script src="js/birlikte.js?v=8"></script>
-<script src="js/oyun.js?v=8"></script>
+<script src="js/oyun.js?v=9"></script>
 </body>
 </html>
