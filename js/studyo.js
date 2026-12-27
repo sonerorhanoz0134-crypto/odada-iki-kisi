@@ -1,6 +1,7 @@
 // Platform 81 stüdyo açılışı: gece göğünde harfli pano dönerek stüdyonun adını yazar, altında sarı taş platformdan platforma zıplayıp ortaya konar.
 // Hiçbir oyuna özel bir şey taşımaz, bütün oyunlarımızda aynısı kullanılır. Dokununca geçilir.
 // Harvest Express'teki tanıtımın (godot/kod/giris.gd) aynısıdır. Oyun bu sırada arkada hazırlanır: ağır işler "durgun" anı bekler.
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(Math.abs(+r || 0), Math.abs(w) / 2, Math.abs(h) / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; // 2022 öncesi tarayıcıda yok
 globalThis.Studyo = (() => {
   const k = document.getElementById('studyo'), SURE = 3.3, DURGUN = 2.25, AD = 'PLATFORM 81', HARF = 'ABCDEFGHIKLMNOPRSTUVYZ0123456789', bos = { durgun: Promise.resolve(), bitti: Promise.resolve(), acik: false };
   let var_ = !/^#(oda|ogren|tek|dava|deneme)\b/.test(location.hash) && !matchMedia('(prefers-reduced-motion: reduce)').matches; // davetle gelen beklemez
@@ -55,7 +56,7 @@ globalThis.Studyo = (() => {
     orta('GAME STUDIO', 206, 372, 17, `rgba(245,199,89,${kis((t - 1.5) / .4, 0, 1)})`); g.restore();
   }
   function kare(n) {
-    const e = t; t += t < DURGUN ? Math.min((n - ms) / 1000, .05) : Math.max(0, (n - ms) / 1000); ms = n; ciz(); // durgun sonda gerçek saat: arkadaki iş uzarsa tanıtım uzamaz
+    const e = t; t += t < DURGUN ? Math.min((n - ms) / 1000, .05) : Math.max(0, (n - ms) / 1000); ms = n; try { ciz(); } catch (h) { console.error(h); return bitir(); } // durgun sonda gerçek saat: arkadaki iş uzarsa tanıtım uzamaz
     if (son) { if (k.isConnected) requestAnimationFrame(kare); return; } for (const q of [.8, 1.2]) if (e < q && t >= q) cal('zipla'); if (e < KON && t >= KON) cal('kondu'); if (t >= DURGUN) durgunR();
     if (t >= SURE) bitir(); requestAnimationFrame(kare);
   }

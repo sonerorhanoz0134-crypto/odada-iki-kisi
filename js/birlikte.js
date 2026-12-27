@@ -2,6 +2,7 @@
 // Önce doğrudan yol denenir (PeerJS, WebRTC). Ağlar buna izin vermezse şifreli yedek yol devreye girer (ortak MQTT sunucuları).
 // Oda sahibinin durumu esastır. Oyun tarafı oyun.js içindeki "birlikte" bölümündedir.
 globalThis.Birlikte = (() => {
+  const DAVET = 'https://platform81.web.app/oda/'; // uygulamadan yollanan linkler: oyun yüklüyse uygulamada, değilse SITE'da açılır (ciftlik-hasadi/site/oda)
   const SITE = 'https://sonerorhanoz0134-crypto.github.io/odada-iki-kisi/'; // oyunun internet adresi; dosyadan açılan oyunda da link buradan kurulur
   const ON = 'odada-iki-kisi-', HARF = 'abcdefghjkmnpqrstuvwxyz23456789', OLU = 12000;
   const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
@@ -12,7 +13,7 @@ globalThis.Birlikte = (() => {
   const de = x => { if (durum !== x) { durum = x; if (K.durum) K.durum(x); } };
   // claude.ai sayfası dış bağlantıya izin vermez; dosyadan açılınca da link ancak site varsa işe yarar
   const olur = () => /^https?:$/.test(location.protocol) ? !/claude/.test(location.hostname) : !!SITE;
-  const link = () => (/^https?:$/.test(location.protocol) && !globalThis.Telefon ? location.origin + location.pathname : SITE) + '#oda=' + kod;
+  const link = () => (/^https?:$/.test(location.protocol) && !globalThis.Telefon ? location.origin + location.pathname : globalThis.Telefon ? DAVET : SITE) + '#oda=' + kod;
   const yukle = () => globalThis.Peer ? Promise.resolve() : new Promise((r, x) => { const s = document.createElement('script'); s.src = 'js/peerjs.min.js'; s.onload = r; s.onerror = () => { s.remove(); x(); }; document.head.append(s); });
 
   /* ---------- yedek yol ----------
@@ -147,5 +148,5 @@ globalThis.Birlikte = (() => {
     if (i + s <= i2) return su.slice(0, i) + e + su.slice(i + s); if (i >= i2 + s2) return su.slice(0, i + k) + e + su.slice(i + k + s);
     const q = i2 + e2.length; return su.slice(0, q) + e + su.slice(q); // aynı yere yazıldı: ikisi de kalsın
   }
-  return { SITE, ac, kapat, yolla, link, olur, duz, fark, temiz, yaz, duzelt, birles, kesit, get durum() { return durum; }, get bagli() { return !!bag && durum === 'bagli'; }, get kod() { return kod; }, get yol() { return !bag ? '' : bag.yedek ? 'yedek' : 'dogrudan'; }, _kopar() { if (bag) bag.close(); } };
+  return { SITE, DAVET, ac, kapat, yolla, link, olur, duz, fark, temiz, yaz, duzelt, birles, kesit, get durum() { return durum; }, get bagli() { return !!bag && durum === 'bagli'; }, get kod() { return kod; }, get yol() { return !bag ? '' : bag.yedek ? 'yedek' : 'dogrudan'; }, _kopar() { if (bag) bag.close(); } };
 })();

@@ -16,6 +16,17 @@
 <link rel="stylesheet" href="stil.css?v=10">
 </head>
 <body class="kapali">
+<script>
+/* Çok eski tarayıcı oyunun kodunu hiç okuyamaz: boş ekran yerine ne yapacağı söylenir. Bu parça bilerek eski dille yazıldı. */
+(function () {
+  var n = ''; try { new Function('var a; a ||= 1; return a?.b ?? 1'); } catch (e) { n = 'eski'; }
+  if (!n) { try { if (!document.createElement('canvas').getContext('webgl2')) n = '3b'; } catch (e) { n = '3b'; } }
+  if (!n) return; window.ESKI = n;
+  var d = document.createElement('div'), t = window.Telefon; d.setAttribute('style', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;background:#2a171f;color:#f3f0ea;font:18px/1.5 sans-serif;padding:18vh 28px 0;text-align:center');
+  d.innerHTML = '<h1 style="font-size:26px;margin:0 0 12px">Odada İki Kişi açılamadı</h1><p style="max-width:26em;margin:0 auto 22px">' + (n === 'eski' ? (t ? 'Telefonundaki “Android System WebView” eski kalmış. Play Store’dan güncelleyip oyunu yeniden aç.' : 'Tarayıcın eski kalmış. Güncelleyip sayfayı yeniden aç.') : 'Bu cihaz ya da tarayıcı üç boyutlu çizimi açamadı. Cihazı yeniden başlatıp bir daha dene.') + '</p>' + (n === 'eski' && t ? '<button style="font:600 18px sans-serif;padding:14px 26px;border:0;border-radius:8px;background:#c8202f;color:#fff">Play Store’u aç</button>' : '');
+  document.body.appendChild(d); var b = d.getElementsByTagName('button')[0]; if (b) b.onclick = function () { t.ac('https://play.google.com/store/apps/details?id=com.google.android.webview'); };
+})();
+</script>
 <canvas id="tuval" aria-hidden="true"></canvas>
 <div id="studyo" role="img" aria-label="Platform 81 Game Studio" hidden><canvas></canvas></div>
 <script src="js/studyo.js"></script>

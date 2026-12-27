@@ -543,7 +543,7 @@ async function atolyeTus(b) {
 function ozelEkle(y) { if (!ozeller.some(q => q.id === y.id)) { ozeller.push(y); kayit.ozel = ozeller.map(q => q.paket); kaydet(); } return bul(y.id); }
 let yollanan = '', yollananV = null;
 async function yolla(y, yeni) {
-  const kod = await Atolye.koda(y), web = /^https?:/.test(location.protocol) && self === top, adres = globalThis.Telefon ? B.SITE : location.href.split('#')[0]; yollananV = y; yollanan = `“${y.ad}” vakasını çözebilir misin? Odada İki Kişi oyununda Vakalar, Senin vakaların, Kod gir yolunu izle ve bu mesajı yapıştır:\n${web ? adres + '#dava=' : ''}${kod}`;
+  const kod = await Atolye.koda(y), web = /^https?:/.test(location.protocol) && self === top, adres = globalThis.Telefon ? B.DAVET : location.href.split('#')[0]; yollananV = y; yollanan = `“${y.ad}” vakasını çözebilir misin? Odada İki Kişi oyununda Vakalar, Senin vakaların, Kod gir yolunu izle ve bu mesajı yapıştır:\n${web ? adres + '#dava=' : ''}${kod}`;
   sor(`<h2 id="soruBaslik">${yeni ? 'Vaka hazır' : 'Arkadaşına yolla'}</h2><p>${web ? 'Bağlantıya dokunan arkadaşın vakayı doğrudan açar.' : 'Mesajı arkadaşına gönder. Oyunda “Kod gir” kısmına yapıştırınca vaka açılır.'} Çözüm mesajda okunmaz.</p><textarea readonly rows="4" id="kodA" aria-label="Paylaşım mesajı">${kacis(yollanan)}</textarea><button type="button" class="pet" data-c="kopya">Mesajı kopyala</button>${navigator.share ? '<button type="button" data-c="gonder">Uygulamayla gönder</button>' : ''}<button type="button" data-c="oyna">Vakayı aç</button><button type="button" data-c="don">Kapat</button>`);
 }
 const kodSor = (m = '') => { sor(`<h2 id="soruBaslik">Kod gir</h2><p>Arkadaşının yolladığı mesajı olduğu gibi yapıştır.</p><textarea rows="4" id="kodA" aria-label="Vaka kodu" placeholder="ODA2..."></textarea><p class="kotu" role="status">${m}</p><button type="button" class="pet" data-c="kodAc">Vakayı aç</button><button type="button" data-c="don">Vazgeç</button>`); $('#kodA').focus(); };
@@ -820,7 +820,7 @@ async function vakaAc(i) {
   vakaSec(y); vakaBildir(); if (oda) oda.takip = false; olcul(); $('#durum').className = ''; bilgi(); arayuz(); await yaprakCevir(ileri); tahtaKur(); await nefes(); await portreHazirla(); sekmeCiz('ifade'); await nefes(); if (filmli()) { document.body.classList.replace('gecis', 'film'); await filmOynat(); } else { document.body.classList.remove('gecis'); atmosSes(); await kabart(true); } mesgul = false; bilgi(); arayuz(); uyar(); if (d.devir === 'acik') de('Açık dosyana döndün, kaldığın yerden devam et.', 'iyi');
 }
 async function kitapAc(vakalar) {
-  if (acik || $('#ac').disabled) return; $('#ac').disabled = true; isikAyar(1); Ses.acik = kayit.ses; Ses.kapak(); document.body.classList.add('gecis'); document.body.classList.remove('kapali'); sekmeCiz('ifade');
+  if (!v || acik || $('#ac').disabled) return; $('#ac').disabled = true; isikAyar(1); Ses.acik = kayit.ses; Ses.kapak(); document.body.classList.add('gecis'); document.body.classList.remove('kapali'); sekmeCiz('ifade');
   gozeGit({ ...oyunGoz() }, 1500); await oynat(1500, t => kapakAci(1 - t), E.ara); acik = true; olcul(false); const f = !vakalar && filmli(); if (f) { document.body.classList.replace('gecis', 'film'); await filmOynat(); } else { document.body.classList.remove('gecis'); atmosSes(); await kabart(true); } mesgul = false; $('#durum').className = ''; bilgi(); arayuz(); if (vakalar) sekmeCiz('vaka'); else uyar(); if (OGREN) dersBasla();
 }
 $('#ac').onclick = () => kitapAc();
