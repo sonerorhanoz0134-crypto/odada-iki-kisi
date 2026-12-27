@@ -13,7 +13,7 @@
 <link rel="manifest" href="uygulama.webmanifest">
 <link rel="icon" href="simge/192.png">
 <link rel="apple-touch-icon" href="simge/180.png">
-<link rel="stylesheet" href="stil.css?v=10">
+<link rel="stylesheet" href="stil.css?v=11">
 </head>
 <body class="kapali">
 <script>
@@ -29,8 +29,8 @@
 </script>
 <canvas id="tuval" aria-hidden="true"></canvas>
 <div id="studyo" role="img" aria-label="Platform 81 Game Studio" hidden><canvas></canvas></div>
-<script src="js/ingilizce.js"></script>
-<script src="js/dil.js"></script>
+<script src="js/ingilizce.js?v=2"></script>
+<script src="js/dil.js?v=2"></script>
 <script src="js/studyo.js"></script>
 
 <div id="giris">
@@ -75,7 +75,7 @@
     </header>
     <div id="araclar" role="toolbar" aria-label="Araçlar"></div>
     <div id="alan" tabindex="0" aria-label="Harita. Ok tuşlarıyla gez, baş harfle kişi seç, Enter ile yerleştir, X ile çarpı koy."></div>
-    <div id="alt"><p id="durum" role="status" aria-live="polite"></p><button type="button" id="sorguD" hidden>Sorguya çek</button></div>
+    <div id="alt"><p id="durum" role="status" aria-live="polite"></p><button type="button" id="sorguK" hidden>Masaya otur</button><button type="button" id="sorguD" hidden>Sorguya çek</button></div>
   </section>
 </main>
 
@@ -87,9 +87,10 @@
   <button type="button" id="fses" aria-label="Sesi aç veya kapat" title="Sesi aç veya kapat"></button><button type="button" id="gec">Geç</button>
 </div>
 <div id="sorgu" hidden role="dialog" aria-modal="true" aria-labelledby="sorguAd">
-  <div id="sorguKisi"><b id="sorguAd"></b><span id="sorguIs"></span></div>
+  <div id="sorguKisi"><b id="sorguAd"></b><span id="sorguIs"></span><i id="sorguSinir" title="Sinir" aria-hidden="true"><i></i></i></div>
+  <button type="button" id="sorguRol" data-dilsiz hidden></button>
   <button type="button" id="sorguKapat">Masadan kalk</button>
-  <div id="sorguAlt"><p id="sorguSoz" data-dilsiz aria-hidden="true"></p><p id="sorguOku" class="gizli" aria-live="polite"></p><small id="sorguNot"></small><div id="sorguTuslar"></div></div>
+  <div id="sorguAlt" data-dilsiz><b id="sorguKim"></b><p id="sorguSoz" aria-hidden="true"></p><p id="sorguOku" class="gizli" aria-live="polite"></p><small id="sorguNot"></small><div id="sorguTuslar"></div><div id="sorguEylem"></div></div>
 </div>
 <dialog id="soru" aria-labelledby="soruBaslik"></dialog>
 <div id="son" hidden role="dialog" aria-modal="true" aria-labelledby="sonBaslik"></div>
@@ -100,7 +101,7 @@
 <script src="js/vakalar2.js"></script>
 <script src="js/ozel.js"></script>
 <script src="js/gizli.js"></script>
-<script src="js/bonus.js"></script>
+<script src="js/bonus.js?v=2"></script>
 <script src="js/komplo.js"></script>
 <script src="js/uretec.js"></script>
 <script src="js/atolye.js"></script>
@@ -116,13 +117,14 @@
 <script src="js/filmler3.js"></script>
 <script src="js/filmler4.js"></script>
 <script src="js/filmler5.js"></script>
-<script src="js/kapanis.js"></script>
+<script src="js/kapanis.js?v=2"></script>
 <script src="js/atmosfer.js"></script>
-<script src="js/sorgu.js"></script>
+<script src="js/sorguveri.js"></script>
+<script src="js/sorgu.js?v=2"></script>
 <script src="js/ogretici.js?v=5"></script>
-<script src="js/birlikte.js?v=8"></script>
+<script src="js/birlikte.js?v=9"></script>
 <script src="js/hesap.js"></script>
 <script src="js/reklam.js"></script>
-<script src="js/oyun.js?v=11"></script>
+<script src="js/oyun.js?v=12"></script>
 </body>
 </html>

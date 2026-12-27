@@ -13,7 +13,7 @@ globalThis.Dil = (() => {
     if (y === m && m.includes(', ') && ic) y = m.split(', ').map(x => c(x)).join(', '); if (y === m && !ic) eksik.add(m); if (bellek.size > 2000) bellek.clear(); bellek.set(m, y); if (y !== m) { if (cikan.size > 9000) cikan.clear(); cikan.add(y); } return s.replace(m, () => y);
   }
   // vaka verisi: adlar ve yazılar kopyalanmadan yerinde çevrilir
-  function vaka(v) { if (!v || v.cevrildi) return v; Object.defineProperty(v, 'cevrildi', { value: true }); for (const a of ['ad', 'giris', 'son', 'nesne']) if (v[a]) v[a] = c(v[a]); for (const o of Object.values(v.odalar)) o.ad = c(o.ad); for (const x of v.kisiler) { x.is = c(x.is); x.soz = c(x.soz); } return v; }
+  function vaka(v) { if (!v || v.cevrildi) return v; Object.defineProperty(v, 'cevrildi', { value: true }); for (const a of ['ad', 'giris', 'son', 'nesne']) if (v[a]) v[a] = c(v[a]); for (const o of Object.values(v.odalar)) o.ad = c(o.ad); for (const x of v.kisiler) { x.is0 = x.is; x.is = c(x.is); x.soz = c(x.soz); } return v; }
   const OZ = ['title', 'aria-label', 'placeholder'], atla = e => !e || e.closest('textarea,script,style,[data-dilsiz]');
   const dugum = t => { if (atla(t.parentElement)) return; let y = c(t.data); if (y === t.data) return; y = y.replace(/^\s+(?=[:.,])/, ''); if (y !== t.data) t.data = y; }, oz = e => { if (e.closest('script,style')) return; for (const a of OZ) { const x = e.getAttribute(a); if (x) { const y = c(x); if (y !== x) e.setAttribute(a, y); } } };
   const gez = n => { if (n.nodeType === 3) return dugum(n); if (n.nodeType !== 1) return; oz(n); for (const e of n.querySelectorAll('[title],[aria-label],[placeholder]')) oz(e); const w = document.createTreeWalker(n, 4); let t; while (t = w.nextNode()) dugum(t); };

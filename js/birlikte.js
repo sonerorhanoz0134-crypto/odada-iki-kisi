@@ -109,7 +109,7 @@ globalThis.Birlikte = (() => {
 
   /* ---------- durum: düz anahtarlar ----------
      y3: 3. kişinin karesi, c12: 12. karede çarpı, a12: adaylar, g3: damga, ötekiler tek değer */
-  const TEK = ['bitti', 'devir', 'isik', 'yalanciB', 'ipucu', 'yipucu', 'sure'];
+  const TEK = ['bitti', 'devir', 'isik', 'yalanciB', 'ipucu', 'yipucu', 'sure', 'ek'];
   function duz(d, parca) {
     const o = {}; for (const p in d.yer) o['y' + p] = d.yer[p]; for (const c of d.carpi) o['c' + c] = 1; for (const c in d.aday) o['a' + c] = d.aday[c].join(); for (const p in d.damga) if (d.damga[p]) o['g' + p] = d.damga[p];
     if (d.not) o.not = d.not; for (const k of TEK) if (d[k]) o[k] = d[k]; if (parca) o.parca = true; return o;
@@ -123,7 +123,7 @@ globalThis.Birlikte = (() => {
       const x = f[k], m = /^([ycag])(\d{1,2})$/.exec(k); let iyi = false;
       if (m) { const i = +m[2], K1 = m[1]; if (String(i) !== m[2] || i >= (K1 === 'y' || K1 === 'g' ? n : n * n)) continue; iyi = x === null || (K1 === 'y' ? tam(x, n * n) : K1 === 'c' ? x === 1 : K1 === 'g' ? tam(x, 4) : typeof x === 'string' && /^\d(,\d)*$/.test(x) && x.split(',').every(q => +q < n)); }
       else if (k === 'not') iyi = x === null || typeof x === 'string' && x.length <= 20000; else if (k === 'devir') iyi = x === null || x === 'acik' || x === 'sonuc';
-      else if (k === 'bitti' || k === 'isik' || k === 'yalanciB' || k === 'parca') iyi = x === null || x === true; else if (k === 'ipucu' || k === 'yipucu' || k === 'sure') iyi = x === null || tam(x, 1e7);
+      else if (k === 'bitti' || k === 'isik' || k === 'yalanciB' || k === 'parca' || k === 'ek') iyi = x === null || x === true; else if (k === 'ipucu' || k === 'yipucu' || k === 'sure') iyi = x === null || tam(x, 1e7);
       if (iyi) o[k] = x;
     } return o;
   }
