@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <title>Odada İki Kişi</title>
 <meta name="claude:search" content="Türkçe, üç boyutlu bir cinayet bulmacası oyunu. Masadaki kitap açılır; sol sayfada şüphelilerin ifadeleri ve not defteri, sağ sayfada pop-up kitap gibi yükselen harita vardır. Oyuncu farklı karakterleri satranç taşı gibi karelere yerleştirir, çarpı ve aday işaretleri koyar, kurbanla odada yalnız kalan katili bulur. Kolaydan uzmana elli vaka, uzayda geçen bir bonus vaka, gizli bir son dosya, sorgu odası ve arkadaşlarının adlarıyla kendi vakanı yapma bölümü vardır. Sudoku ve dedektiflik karışımı mantık oyunu.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Odada İki Kişi">
-<link rel="stylesheet" href="stil.css?v=5">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a171f">
+<link rel="manifest" href="uygulama.webmanifest">
+<link rel="icon" href="simge/192.png">
+<link rel="apple-touch-icon" href="simge/180.png">
+<link rel="stylesheet" href="stil.css?v=7">
 </head>
 <body class="kapali">
 <canvas id="tuval" aria-hidden="true"></canvas>
@@ -20,7 +25,7 @@
     <button id="mVaka" type="button"><b>Vakalar</b><small></small></button>
     <button id="mBir" type="button"><b>Birlikte oyna</b><small></small></button>
   </nav>
-  <div id="ust"><button id="mSes" type="button"></button><button id="tamG" type="button"></button></div>
+  <div id="ust"><button id="kurG" type="button" hidden></button><button id="mSes" type="button"></button><button id="tamG" type="button"></button></div>
   <p id="girisT" hidden><b id="girisY" role="status"></b></p>
   <button id="tekG" type="button" hidden>Şimdilik tek başına aç</button>
   <p id="ozet">Şüphelileri yerleştir. Kurbanla aynı odada yalnız kalan kişi katildir.</p>
@@ -33,6 +38,7 @@
       <button type="button" role="tab" data-s="not">Not defteri</button>
       <button type="button" role="tab" data-s="vaka">Vakalar</button>
       <button type="button" role="tab" data-s="kural">Kurallar</button>
+      <button type="button" id="genD"></button>
       <button type="button" id="evD" title="Ana menü" aria-label="Ana menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button>
     </nav>
     <div id="ders" hidden role="region" aria-label="Öğretici"><i><b id="dersI"></b></i><p id="dersY" role="status" aria-live="polite"></p><div><button type="button" id="dersD">Devam</button><span id="dersN"></span><button type="button" id="dersC">Alıştırmadan çık</button></div></div>
@@ -93,6 +99,6 @@
 <script src="js/sorgu.js"></script>
 <script src="js/ogretici.js?v=5"></script>
 <script src="js/birlikte.js?v=3"></script>
-<script src="js/oyun.js?v=6"></script>
+<script src="js/oyun.js?v=7"></script>
 </body>
 </html>

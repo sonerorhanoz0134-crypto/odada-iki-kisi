@@ -4,6 +4,7 @@ const T = THREE, PI = Math.PI, $ = s => document.querySelector(s), M = Mantik, M
 const AZ = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const kacis = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SIMGE = {
+  asagi: '<path d="M5 9l7 7 7-7"/>', kur: '<path d="M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 19h16"/>',
   yerlestir: '<path d="M9 21h6M8 21c0-5 2-6 2-9h4c0 3 2 4 2 9M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>', carpi: '<path d="M5 5l14 14M19 5L5 19"/>', aday: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
   geri: '<path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/>', ileri: '<path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/>', temizle: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
   ipucu: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4"/>', kontrol: '<path d="M4 13l5 5L20 6"/>', sucla: '<path d="M12 3v11M12 19v1M5 21h14"/>',
@@ -137,8 +138,9 @@ const kapakAci = t => { kapakG.scale.x = kapakG.userData.o + (1 - kapakG.userDat
 
 /* ---------- yerleşim: DOM kutularından dünya ölçüsü ---------- */
 let v, h, d, acik = false, tahta = null, ikinci, film = null;
+const YAN = matchMedia('(orientation: landscape) and (max-height: 520px)'); // yan tutulan telefon
 function olcul(kur = true) {
-  const S = $('#sag').getBoundingClientRect(), L = $('#sol').getBoundingClientRect(), A = $('#alan').getBoundingClientRect(), dar = innerWidth <= 820, n = v.n;
+  const S = $('#sag').getBoundingClientRect(), L = $('#sol').getBoundingClientRect(), A = $('#alan').getBoundingClientRect(), dar = innerWidth <= 820 && !YAN.matches, n = v.n;
   u = Math.min(A.width / (n + 1.35), A.height / (n + 3));
   const cx = A.left + A.width / 2 + u * .12, cy = A.top + A.height / 2 - u * .44; // tahta merkezinin ekran yeri
   yer = { w: S.width, h: dar ? innerHeight - 14 : S.height, solW: L.width, dar, tx: cx - S.left, ty: cy - S.top, cx, cy };
@@ -352,12 +354,13 @@ function geriYukle(s) {
 }
 const degisti = () => { isaretCiz(); kaydet(); kartlar(); arayuz(); };
 let dz; const de = (m, tip = '') => { const e = $('#durum'); e.textContent = m; e.className = tip; clearTimeout(dz); if (tip) dz = setTimeout(() => { e.className = ''; bilgi(); }, 5200); };
+const genisMi = () => document.body.classList.contains('genis') && !!$('#genD').offsetParent && !ders; // defter kapalı, harita büyük
 function bilgi(c) {
   if ($('#durum').className) return; const e = $('#durum');
   if (arac === 'sucla') return e.textContent = yalanciAra() ? 'Önce kim yalan söyledi? Haritadaki taşına dokun.' : 'Katil kim? Haritadaki taşına dokun.';
   if (c != null && karanlikMi(c)) return e.textContent = `${adKare(c)}, ${v.odalar[h.oda[c]].ad} (karanlık, içi görünmüyor)`;
   if (c != null) { const x = h.esya[c]; e.textContent = `${adKare(c)}, ${v.odalar[h.oda[c]].ad}` + (x !== '.' ? `, ${M.ESYA[x].ad}${M.ESYA[x].ust ? '' : ' (üzerinde durulamaz)'}` : '') + (h.pencere.has(c) ? ', pencere önü' : ''); return; }
-  e.textContent = d.bitti ? (tahta && tahta.parca ? 'Vaka çözüldü. Haritada bir şey parlıyor, dokun.' : d.devir === 'sonuc' ? 'Bu dava devredildi, sonucu açıklandı.' : 'Bu vaka çözüldü.') : arac === 'carpi' ? 'Kimsenin gelemeyeceği karelere dokun ya da sürükle.' : secili != null ? (arac === 'aday' ? v.kisiler[secili].ad + ' nerede olabilir? Kareleri işaretle.' : v.kisiler[secili].ad + ' için bir kareye dokun.') : 'Bir taş seç ya da haritaya sürükle.';
+  e.textContent = d.bitti ? (tahta && tahta.parca ? 'Vaka çözüldü. Haritada bir şey parlıyor, dokun.' : d.devir === 'sonuc' ? 'Bu dava devredildi, sonucu açıklandı.' : 'Bu vaka çözüldü.') : arac === 'carpi' ? 'Kimsenin gelemeyeceği karelere dokun ya da sürükle.' : secili != null ? (arac === 'aday' ? v.kisiler[secili].ad + ' nerede olabilir? Kareleri işaretle.' : genisMi() && secili < v.n - 1 ? v.kisiler[secili].ad + ': ' + v.ipucu[secili].map(i => M.cumle(v, i)).join(' ') : v.kisiler[secili].ad + ' için bir kareye dokun.') : !ders && u < 27 && $('#genD').offsetParent && !genisMi() ? 'Bir taş seç. Haritayı büyütmek için aşağıdaki oka dokun.' : 'Bir taş seç ya da haritaya sürükle.';
 }
 function sec(p) {
   if (secili === p) p = null; secili = p; if (arac === 'carpi' && p != null) arac = 'yerlestir';
@@ -559,7 +562,11 @@ function sekmeCiz(s) {
   } else if (s === 'atolye') atolyeCiz(I);
   else I.innerHTML = `<h2>Nasıl oynanır?</h2><p class="giris">Adım adım denemek istersen ana menüde <b>Nasıl oynanır?</b> alıştırması var.</p><ul><li>Her satırda ve her sütunda <b>tam bir kişi</b> bulunur.</li><li>İfadelerin altındaki kalın bilgiler doğrudur. El yazısı sözler yalnızca renk katar.</li><li><b>Katil, kurbanla aynı odada yalnız kalan kişidir.</b> O odada üçüncü biri olamaz.</li><li>Sandalye, koltuk, bank, yatak ve halının üzerinde durulur. Diğer eşyaların üzerinde durulmaz.</li><li>“Yanında”, aynı odadaki üst, alt, sağ veya sol kare demektir. Çapraz sayılmaz.</li><li>Haritanın üstü kuzey, sağı doğudur.</li></ul><h3>Özel vakalar</h3><ul><li><b>Yalancı:</b> Bir şüphelinin söylediği her şey yanlıştır. Katilden önce onu bulursun.</li><li><b>Karanlık oda:</b> Bir odanın içi görünmez. Birkaç kişi doğru yere konunca ışıklar gelir.</li><li><b>Kilitli oda:</b> Bir odada yalnızca anahtarın sahibi, tek başına olabilir.</li></ul><h3>Sorgu ve büyük dosya</h3><ul><li>Şüphelinin resmine dokununca <b>sorgu odası</b> açılır. Yalnızca nerede olduğuna dair söyledikleri kanıttır.</li><li>Her on vakalık bölümde bir <b>gizli parça</b> var. Beşini bulup 50. vakayı çözersen gizli dosya açılır.</li></ul><h3>Takılırsan</h3><ul><li><b>İpucu</b> önce kime bakacağını, ikinci basışta kareyi söyler.</li><li><b>Davayı devret</b> ile dosyayı açık bırakıp sonra dönebilir ya da sonucu görebilirsin.</li></ul><h3>İşaretler</h3><ul><li><b>Yerleştir:</b> Taşı sürükle ya da seçip kareye dokun. Rafa bırakırsan geri döner.</li><li><b>Çarpı:</b> “Buraya kimse gelemez” dediğin karelere koy. Sürükleyerek çizebilir, bilgisayarda sağ tıklayabilirsin.</li><li><b>Aday:</b> Seçili kişinin baş harfini kareye not düşer.</li></ul><div class="hizli">${tamVar || iphone ? `<button type="button" id="tamK">${tamAd()}</button>` : ''}<button type="button" id="oto" aria-pressed="${!!kayit.oto}">Dolu satır ve sütunları gri işaretle: ${kayit.oto ? 'açık' : 'kapalı'}</button><button type="button" id="muzikD" aria-pressed="${kayit.muzik}">Müzik: ${kayit.muzik ? 'açık' : 'kapalı'}</button><button type="button" id="havaD" aria-pressed="${kayit.hava}">Yağmur, kar, yaprak: ${kayit.hava ? 'açık' : 'kapalı'}</button></div><h3>Klavye</h3><ul><li>Haritaya odaklan, <kbd>ok tuşları</kbd> ile gez.</li><li>Baş harfle kişi seç, <kbd>Enter</kbd> ile koy, <kbd>X</kbd> ile çarpıla.</li><li><kbd>Ctrl</kbd> + <kbd>Z</kbd> geri alır.</li></ul>`;
 }
-$('#sekmeler').onclick = e => { const b = e.target.closest('button'); if (b && b.id === 'evD') return kitapKapat(); if (b) { Ses.kalem(); sekmeCiz(b.dataset.s); } };
+function genisle(x) { // dik telefonda defteri kapatıp haritayı büyütür
+  document.body.classList.toggle('genis', x); hafiza.yaz('odada-genis', x ? '1' : ''); const b = $('#genD'); b.title = x ? 'Defteri aç' : 'Haritayı büyüt'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !x); if (v && acik && !mesgul) { olcul(); bilgi(); }
+}
+$('#genD').innerHTML = svg('asagi'); genisle(hafiza.al('odada-genis') === '1');
+$('#sekmeler').onclick = e => { const b = e.target.closest('button'); if (b && b.id === 'evD') return kitapKapat(); if (b && b.id === 'genD') { if (mesgul) return; Ses.sayfa(); return genisle(!document.body.classList.contains('genis')); } if (b) { if (genisMi() && !mesgul) genisle(false); Ses.kalem(); sekmeCiz(b.dataset.s); } };
 $('#icerik').onclick = e => {
   const D = e.target.closest('.damga'), K = e.target.closest('.kisi'), V = e.target.closest('.vaka');
   if (D) { const p = K.dataset.p, g = d.damga[p] = ((d.damga[p] || 0) + 1) % damgalar().length; D.className = 'damga d' + g; D.textContent = damgalar()[g]; Ses.koy(); kaydet(); }
@@ -579,7 +586,7 @@ $('#sorguD').onclick = () => { if (secili != null) sorgula(secili); };
 /* ---------- fare, dokunma, klavye ---------- */
 const alan = $('#alan'), isin = new T.Raycaster(), fr = new T.Vector2(), duz = new T.Plane(new T.Vector3(0, 1, 0), -.06), nk = new T.Vector3();
 let bas = null, surukle = null;
-const isinla = e => { fr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); isin.ray.origin.setFromMatrixPosition(kam.matrixWorld); isin.ray.direction.set(fr.x, fr.y, .5).applyMatrix4(kam.projectionMatrixInverse).applyMatrix4(kam.matrixWorld).sub(isin.ray.origin).normalize(); return isin.ray.intersectPlane(duz, nk); };
+const isinla = e => { const ust = surukle != null && e.pointerType === 'touch' ? Math.max(24, u * .75) : 0; fr.set(e.clientX / innerWidth * 2 - 1, 1 - (e.clientY - ust) / innerHeight * 2); isin.ray.origin.setFromMatrixPosition(kam.matrixWorld); isin.ray.direction.set(fr.x, fr.y, .5).applyMatrix4(kam.projectionMatrixInverse).applyMatrix4(kam.matrixWorld).sub(isin.ray.origin).normalize(); return isin.ray.intersectPlane(duz, nk); };
 const kare = () => { const s = Math.floor(nk.x + v.n / 2), r = Math.floor(nk.z + v.n / 2); return s >= 0 && r >= 0 && s < v.n && r < v.n ? r * v.n + s : null; };
 function tasBul() { let en = null, m = 1e9; const a = new T.Vector3(), b = new T.Vector3(); tahta.tas.forEach((f, p) => { a.copy(f.position); a.y += .1; b.copy(f.position); b.y += 1.05; const s = Math.sqrt(isin.ray.distanceSqToSegment(a, b)); if (s < .3 && s + (-f.position.z) * .02 < m) { m = s - f.position.z * .02; en = p; } }); return en; }
 function imlecGoster(c, p) {
@@ -633,6 +640,19 @@ const tamAd = () => tamda() ? 'Tam ekrandan çık' : 'Tam ekran';
 function tamCiz() { const g = tamVar || iphone; for (const b of [$('#tamD'), $('#tamG')]) { b.hidden = !g; b.innerHTML = svg(tamda() ? 'tam0' : 'tam1') + (b.id === 'tamG' ? `<span>${tamAd()}</span>` : ''); b.title = tamAd(); b.setAttribute('aria-label', tamAd()); } const k = $('#tamK'); if (k) k.textContent = tamAd(); }
 for (const o of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(o, tamCiz); $('#tamD').onclick = $('#tamG').onclick = tamEkran; tamCiz();
 
+/* ---------- uygulama olarak kurma ---------- */
+let kurIste = null; const elma = /iPhone|iPod|iPad/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, kurCiz = () => { const g = !uygulama && location.protocol === 'https:' && !!(kurIste || elma), b = $('#kurG'); b.hidden = !g; b.innerHTML = svg('kur') + '<span>Uygulamayı kur</span>'; b.setAttribute('aria-label', 'Uygulamayı kur'); if (g && iphone) $('#tamG').hidden = true; if (v && !acik) kapakYer(); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurIste = e; kurCiz(); }); addEventListener('appinstalled', () => { kurIste = null; $('#kurG').hidden = true; });
+$('#kurG').onclick = () => { Ses.sec(); if (kurIste) { kurIste.prompt(); kurIste.userChoice.finally(() => { kurIste = null; kurCiz(); }); return; } sor('<h2 id="soruBaslik">Uygulamayı kur</h2><p>1. Tarayıcının <b>Paylaş</b> düğmesine dokun. Görmüyorsan önce <b>···</b> menüsünü aç.</p><p>2. <b>Ana Ekrana Ekle</b>’yi seç.</p><p>Oyun ana ekrandaki simgeden tam ekran açılır. Uygulamanın kaydı tarayıcıdakinden ayrıdır, yeni başlar.</p><button type="button" class="pet" data-c="don">Tamam</button>'); };
+kurCiz();
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && window === top) { // internetsiz açılış
+  const eskiVar = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (eskiVar && !acik && !mesgulKapak() && performance.now() < 15000) location.reload(); }); // yeni sürüm indi, daha menüdeyken yenile
+}
+const mesgulKapak = () => $('#ac').disabled || OGREN || soru.open;
+/* ekran, oyun sürerken kararmasın; 4 dakika dokunulmazsa bırakılır */
+let uyanik = null; const uyanikTut = async () => { if (!navigator.wakeLock || document.hidden) return; const g = acik && performance.now() - sonDok < 240000; try { if (g && (!uyanik || uyanik.released)) uyanik = await navigator.wakeLock.request('screen'); else if (!g && uyanik && !uyanik.released) await uyanik.release(); } catch { } }; setInterval(uyanikTut, 15000);
+
 /* ---------- birlikte oynama ----------
    Her hamle kaydet() üzerinden geçer; yay() son bilinen durumla farkı karşıya yollar.
    Oda sahibi (ev) gelen farkı işleyip sonucu geri bildirir; konuk, yanıtı beklenen anahtarları ezdirmez. */
@@ -666,13 +686,14 @@ function odaDurum(x) {
   if (ODA && !acik) { if (x === 'bagli') return; $('#girisY').textContent = DURUM[x] || ''; if (x === 'yok' || x === 'ag' || x === 'engel' || x === 'dolu') $('#tekG').hidden = false; } if (!acik && v) { menuCiz(); kapakYer(); } odaOnce = x;
 }
 function odaSor() {
-  if (!oda) return sor(`<h2 id="soruBaslik">Birlikte oyna</h2><p>Bir oda açılır ve sana özel bir link çıkar. Linke tıklayan eşin bu vakaya katılır. Taşlar, çarpılar, adaylar ve not defteri ikinizde de aynı olur.</p><p>Linki bir kez yollaman yeter. Oda ikinizde de hatırlanır, oyunu açınca kendiliğinden buluşursunuz.</p>${hafiza.al('odada-konuk') ? '<button type="button" class="pet" data-c="odaDon">Eşinin odasına dön</button>' : ''}<button type="button" class="pet" data-c="odaAc">Oda aç<small>Bu vakadan, kaldığın yerden başlarsınız.</small></button><button type="button" data-c="don">Vazgeç</button>`);
+  if (!oda) return sor(`<h2 id="soruBaslik">Birlikte oyna</h2><p>Bir oda açılır ve sana özel bir link çıkar. Linke tıklayan eşin bu vakaya katılır. Taşlar, çarpılar, adaylar ve not defteri ikinizde de aynı olur.</p><p>Linki bir kez yollaman yeter. Oda ikinizde de hatırlanır, oyunu açınca kendiliğinden buluşursunuz.</p>${hafiza.al('odada-konuk') ? '<button type="button" class="pet" data-c="odaDon">Eşinin odasına dön</button>' : ''}<button type="button" class="pet" data-c="odaAc">Oda aç<small>Bu vakadan, kaldığın yerden başlarsınız.</small></button><form class="katil"><input id="odaGir" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eşinin yolladığı linki yapıştır" aria-label="Eşinin yolladığı link"><button type="button" data-c="odaGir">Katıl</button></form><button type="button" data-c="don">Vazgeç</button>`);
   if (!oda.ev) return sor(`<h2 id="soruBaslik">Eşinin odası</h2><p id="odaDurum" aria-live="polite">${DURUM[B.durum]}</p><button type="button" class="pet" data-c="don">Oyuna dön</button><button type="button" data-c="odaBit">Odadan ayrıl<small>Kendi oyununa dönersin, kendi kaydın duruyor.</small></button>`);
   sor(`<h2 id="soruBaslik">Odan açık</h2><p id="odaDurum" aria-live="polite">${DURUM[B.durum]}</p><p>Bu link hep aynı kalır. Eşin bir kez açtıysa yeniden yollaman gerekmez.</p><input id="odaLink" readonly aria-label="Oda linki" value="${kacis(B.link())}"><button type="button" class="pet" data-c="odaKopya">Linki kopyala</button>${navigator.share ? '<button type="button" data-c="odaPay">Linki yolla</button>' : ''}<button type="button" data-c="don">Oyuna dön</button><button type="button" data-c="odaBit">Odayı kapat</button>`);
 }
 $('#birlikteD').innerHTML = svg('birlikte'); $('#birlikteD').hidden = !B.olur() && !ODA; $('#birlikteD').onclick = () => { Ses.sec(); odaSor(); };
 function odaTus(c, b) {
   if (c === 'odaAc') { odamiAc(); if (navigator.locks && !odaKilit) navigator.locks.request('odada-oda', { ifAvailable: true }, l => l && new Promise(r => { odaKilit = r; })).catch(() => { }); return odaSor(); }
+  if (c === 'odaGir') { const m = $('#odaGir').value.trim().match(/(?:#oda=|^)([a-z0-9]{8,20})$/); if (!m) { $('#odaGir').value = ''; $('#odaGir').placeholder = 'Bu bir oda linki değil'; return; } location.hash = 'oda=' + m[1]; return location.reload(); }
   if (c === 'odaDon') { location.replace(location.pathname + location.search); return; }
   if (c === 'odaKopya') { const a = $('#odaLink'), iyi = () => { b.textContent = 'Kopyalandı'; }, el = () => { a.select(); let t = false; try { t = document.execCommand('copy'); } catch { } if (t) iyi(); else b.textContent = 'Kopyalanamadı, linki elle seç'; }; return navigator.clipboard ? navigator.clipboard.writeText(B.link()).then(iyi, el) : el(); }
   if (c === 'odaPay') return navigator.share({ text: 'Birlikte bir vaka çözelim. Linke tıkla, odama katıl:', url: B.link() }).catch(() => { });
