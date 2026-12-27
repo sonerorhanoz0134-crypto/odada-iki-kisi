@@ -11,6 +11,8 @@ const SIMGE = {
   ipucu: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4"/>', kontrol: '<path d="M4 13l5 5L20 6"/>', sucla: '<path d="M12 3v11M12 19v1M5 21h14"/>',
   sorgu: '<path d="M4 5h16v11h-9l-5 4v-4H4zM8 9h8M8 12h5"/>', birlikte: '<circle cx="8.5" cy="8" r="3.5"/><path d="M2 20c0-4 2.5-6 6.5-6s6.5 2 6.500 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.400c3 .6 4.500 2.600 4.500 5.600"/>', tam1: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', tam0: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>', bakis: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>', ses1: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9c1.500 2 1.500 4 0 6M19.500 6.500c3 3.500 3 7.500 0 11"/>', ses0: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>'
 };
+SIMGE.hesap = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/>';
+const GOOGLE = '<svg class="gog" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SIMGE[k]}</svg>`;
 
 /* ---------- kayıt ---------- */
@@ -29,7 +31,7 @@ if (!kayit.id) kayit.id = ['kosk', 'vapur', 'firin', 'muze', 'otel', 'tiyatro'][
 if (!Array.isArray(kayit.ozel)) kayit.ozel = []; if (!kayit.parca) kayit.parca = {};
 const ozeller = kayit.ozel.map(p => Atolye.coz2(p)).filter(Boolean); // oyuncunun yaptığı ya da kodla aldığı vakalar
 const bul = id => id === 'egitim' ? OGREN && OGRETICI.vaka : id === 'gizli' ? GIZLI : id === 'uzay' ? BONUS : VAKALAR.find(x => x.id === id) || ozeller.find(x => x.id === id);
-const kaydet = () => { if (OGREN) return; try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch { } yay(); };
+const kaydet = () => { if (OGREN) return; try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch { } yay(); bulutaAz(); };
 const bosDurum = () => ({ yer: {}, carpi: [], aday: {}, not: '', damga: {}, sure: 0, bitti: false, ipucu: 0 });
 const parcaSay = () => Komplo.PARCA.filter(x => kayit.parca[x.vaka]).length, gizliAcik = () => parcaSay() === 5 && durumu(kayit.vaka.tiyatro) === 'cozuldu';
 
@@ -436,7 +438,7 @@ $('#devret').onclick = () => {
   sor(`<h2 id="soruBaslik">Emin misiniz?</h2><p>“${kacis(v.ad)}” davasını devretmek üzeresiniz.</p><button type="button" class="kir" data-c="evet">Evet, davayı devret</button><button type="button" data-c="don">Hayır, davaya dön</button>`);
 };
 soru.onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; if (/^oda/.test(c)) return odaTus(c, b); if (/^ay/.test(c)) return ayarTus(c);
+  const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; if (/^oda/.test(c)) return odaTus(c, b); if (/^ay/.test(c)) return ayarTus(c); if (/^hs/.test(c)) return hesapTus(c, b);
   if (c === 'kopya') { const a = $('#kodA'), tm = () => { b.textContent = 'Kopyalandı'; }; a.select(); const y = () => { try { document.execCommand('copy') ? tm() : b.textContent = 'Kopyalanamadı, metni elle seç'; } catch { b.textContent = 'Kopyalanamadı, metni elle seç'; } }; navigator.clipboard ? navigator.clipboard.writeText(yollanan).then(tm, y) : y(); return; }
   if (c === 'gonder') { navigator.share({ text: yollanan }).catch(() => { }); return; }
   if (c === 'kodAc') { const m = $('#kodA').value; Atolye.koddan(m).then(y => { if (!y) { Ses.yanlis(); return kodSor('Bu kod okunamadı. Mesajın tamamını yapıştırdığından emin ol.'); } soru.close(); vakaAc(ozelEkle(y)); }); return; }
@@ -824,12 +826,12 @@ async function kitapAc(vakalar) {
 $('#ac').onclick = () => kitapAc();
 async function kitapKapat() { // ana menüye dönüş
   if (mesgul || !acik) return; mesgul = true; ara = false; secili = null; arac = 'yerlestir'; imlecGoster(null); kaydet(); Atmosfer.dur(.6); document.body.classList.add('gecis'); await kabart(false); acik = false; menuCiz(); Ses.sayfa(); $('#ac').disabled = false;
-  goz.px = goz.pz = 0; gozeGit(kapakGoz(), 1200); await oynat(1200, t => kapakAci(t), E.ara); document.body.classList.remove('gecis'); document.body.classList.add('kapali'); $('#ac').focus({ preventScroll: true });
+  goz.px = goz.pz = 0; gozeGit(kapakGoz(), 1200); await oynat(1200, t => kapakAci(t), E.ara); document.body.classList.remove('gecis'); document.body.classList.add('kapali'); $('#ac').focus({ preventScroll: true }); esitle();
 }
 
 /* ---------- ayarlar ve mağaza ----------
    Oyun Play Store'da açılınca YAYINDA true yapılır: sitede de Play düğmeleri görünür, öneri linki mağazaya gider. */
-const YAYINDA = false, PAKET = 'com.odadaikikisi.oyun', PLAY = 'https://play.google.com/store/apps/details?id=' + PAKET, MAGAZA = YAYINDA || !!globalThis.Telefon;
+const YAYINDA = false, PAKET = 'com.platform81.odadaikikisi', PLAY = 'https://play.google.com/store/apps/details?id=' + PAKET, MAGAZA = YAYINDA || !!globalThis.Telefon;
 const disari = u => globalThis.Telefon ? Telefon.ac(u) : window.open(u, '_blank', 'noopener');
 function puanVer() { Ses.sec(); disari(PLAY); }
 function oner() {
@@ -846,6 +848,30 @@ function ayarTus(c) {
   if (c === 'ayGiz') return disari(B.SITE + 'gizlilik.html'); soru.close(); ({ ayTam: tamEkran, ayKur: kur, ayPuan: puanVer, ayOner: oner })[c]();
 }
 
+/* ---------- hesap ----------
+   Google hesabına bağlanan oyuncunun ilerlemesi buluta da yazılır, yeni telefonda geri gelir (js/hesap.js). Hesapsız da oynanır. */
+let bulutZ = 0, hesapNot = '';
+const bulutVar = () => Hesap.kim && !ODA && !OGREN, bulutAl = () => ({ vaka: kayit.vaka, parca: kayit.parca, ozel: kayit.ozel });
+const bulutKoy = y => acik || film || oda && B.bagli || document.body.classList.contains('gecis') ? null : () => { Object.assign(kayit, y); try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch { } location.reload(); }; // yalnız ana menüdeyken alınır
+const esitle = () => { clearTimeout(bulutZ); bulutZ = 0; return bulutVar() ? Hesap.esitle(bulutAl, bulutKoy).then(x => { const e = $('#hsDurum'); if (e) e.textContent = hesapDurum(); return x; }) : Promise.resolve(false); };
+function bulutaAz() { if (!bulutZ && globalThis.Hesap && Hesap.kim) bulutZ = setTimeout(esitle, 60000); }
+document.addEventListener('visibilitychange', () => { if (document.hidden ? bulutZ : bulutVar()) esitle(); });
+const hesapDurum = () => Hesap.durum === 'suruyor' ? 'Eşitleniyor...' : Hesap.durum === 'olmadi' ? 'Şu an eşitlenemedi. İnternet gelince kendiliğinden yeniden denenir.' : Hesap.kim && Hesap.kim.son ? 'İlerlemen bulutta güvende.' : 'Birazdan eşitlenecek.';
+function hesapCiz(ilk) {
+  const n = hesapNot ? `<p class="kotu" role="alert">${hesapNot}</p>` : ''; hesapNot = ''; const h = Hesap.kim;
+  if (!h) return sor(`<h2 id="soruBaslik">${ilk ? 'İlerlemen kaybolmasın' : 'Hesap'}</h2><p>Google hesabını bağlarsan çözdüğün vakalar ve notların bulutta da saklanır. Telefonun değişse de kaldığın yerden devam edersin.</p>${n}<button type="button" class="goog" data-c="hsBag${ilk ? 'I' : ''}">${GOOGLE}Google ile devam et</button><button type="button" data-c="don">${ilk ? 'Hesapsız oyna' : 'Kapat'}${ilk ? '<small>Sonra menüdeki Hesap’tan bağlayabilirsin.</small>' : ''}</button><p class="kucuk">Adın ve e-postan yalnızca hesabını tanımak için kullanılır. <button type="button" class="bag" data-c="ayGiz">Gizlilik</button></p>`);
+  sor(`<h2 id="soruBaslik">Hesap</h2><p class="hesK"><span aria-hidden="true">${kacis((h.ad || h.ep || '?')[0].toLocaleUpperCase('tr'))}</span><b>${kacis(h.ad || 'Google hesabın')}<small>${kacis(h.ep)}</small></b></p><p id="hsDurum" aria-live="polite">${hesapDurum()}</p>${n}<button type="button" class="pet" data-c="hsEs">Şimdi eşitle</button><button type="button" data-c="hsCik">Çıkış yap<small>İlerlemen bu telefonda da bulutta da kalır.</small></button><button type="button" data-c="hsSil">Hesabımı sil</button><button type="button" data-c="don">Kapat</button>`);
+}
+async function hesapTus(c, b) {
+  const HATA = { vazgecti: '', hesapyok: 'Bu telefonda Google hesabı bulunamadı. Telefonun ayarlarından ekleyip yeniden dene.', ag: 'İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene.', hata: 'Google girişi şu an açılamadı. Biraz sonra yeniden dene.' }, bekle = y => { for (const x of soru.querySelectorAll('button')) x.disabled = true; b.textContent = y; };
+  if (c === 'hsBag' || c === 'hsBagI') { bekle('Google açılıyor...'); const n = await Hesap.baglan(); hesapNot = HATA[n] || ''; if (!n) { Ses.ipucu(); const e = esitle(); hesapCiz(); return e; } if (soru.open) hesapCiz(c === 'hsBagI'); return; }
+  if (c === 'hsEs') { Ses.sec(); const e = esitle(); $('#hsDurum').textContent = hesapDurum(); return e; }
+  if (c === 'hsCik') { bekle('Çıkılıyor...'); await esitle(); Hesap.cik(); return hesapCiz(); }
+  if (c === 'hsSil') return sor('<h2 id="soruBaslik">Hesap silinsin mi?</h2><p>Platform 81 hesabın ve buluttaki kayıtların kalıcı olarak silinir. Aynı hesapla oynadığın Harvest Express’in bulut kaydı da silinir.</p><p>Bu telefondaki ilerlemen kalır. Google hesabına bir şey olmaz.</p><button type="button" class="pet" data-c="hsVaz">Vazgeç</button><button type="button" class="kir" data-c="hsEvet">Kalıcı olarak sil</button>');
+  if (c === 'hsVaz') return hesapCiz();
+  if (c === 'hsEvet') { bekle('Siliniyor...'); const n = await Hesap.hesapSil(); hesapNot = n ? HATA[n] || 'Silme tamamlanmadı, yeniden dene.' : ''; if (n) return hesapCiz(); return sor('<h2 id="soruBaslik">Hesabın silindi</h2><p>Buluttaki kayıtların silindi. Bu telefondaki ilerlemen duruyor.</p><button type="button" class="pet" data-c="don">Tamam</button>'); }
+}
+
 /* ---------- ana menü ---------- */
 function isikAyar(t) { for (const i of isler) if (i.anahtar === 'lamba') isler.delete(i); gok.intensity = .12 + 1.48 * t; gunes.intensity = .05 + 1.65 * t; }
 function menuCiz() {
@@ -856,12 +882,12 @@ const t = (k, b, y) => `${svg(k)}<span><b>${b}</b><small>${y}</small></span><i>$
   $('#mOgren').innerHTML = t('ogren', bir ? 'Nasıl oynanır?' : 'Alıştırma', bir ? 'Kısa alıştırmayla başla' : 'Nasıl oynanır?');
   $('#mVaka').innerHTML = t('dosya', 'Vakalar', `${top} / ${VAKALAR.length}`); $('#mBir').hidden = $('#birlikteD').hidden;
   $('#mBir').innerHTML = t('birlikte', 'Birlikte', !oda ? 'İki kişi' : B.bagli ? 'Bağlısınız' : oda.ev ? 'Bekleniyor' : 'Bağlanıyor'); $('#mBir').classList.toggle('bagli', !!oda && B.bagli);
-  $('#mAyar').innerHTML = svg('ayar') + 'Ayarlar'; $('#mPuan').innerHTML = svg('yildiz') + 'Puan ver'; $('#mOner').innerHTML = svg('oner') + 'Öner'; $('#mPuan').hidden = !MAGAZA;
+  $('#mAyar').innerHTML = svg('ayar') + 'Ayarlar'; $('#mPuan').innerHTML = svg('yildiz') + 'Puan ver'; $('#mOner').innerHTML = svg('oner') + 'Öner'; $('#mPuan').hidden = !MAGAZA; $('#mHesap').innerHTML = svg('hesap') + 'Hesap'; $('#mHesap').hidden = !Hesap.var || !!ODA;
 }
 $('#mOgren').onclick = () => { Ses.sec(); location.hash = 'ogren'; location.reload(); };
 $('#mVaka').onclick = () => { if (!$('#ac').disabled) kitapAc(true); else de2('Önce odaya bağlanılması gerekiyor.'); };
 $('#mBir').onclick = () => { Ses.sec(); odaSor(); };
-$('#mAyar').onclick = () => { Ses.sec(); ayarlar(); }; $('#mPuan').onclick = puanVer; $('#mOner').onclick = oner;
+$('#mHesap').onclick = () => { Ses.sec(); hesapCiz(); }; $('#mAyar').onclick = () => { Ses.sec(); ayarlar(); }; $('#mPuan').onclick = puanVer; $('#mOner').onclick = oner;
 const de2 = m => sor(`<h2 id="soruBaslik">Biraz bekle</h2><p>${m}</p><button type="button" class="pet" data-c="don">Tamam</button>`);
 
 /* ---------- öğretici ---------- */
@@ -923,9 +949,10 @@ function dongu(z) {
 (async () => {
   Ses.acik = kayit.ses;
   try { await Promise.all(['40px Abril', '600 20px Caveat', '400 17px Alegreya', '700 17px Alegreya', '800 17px Alegreya'].map(f => document.fonts.load(f, 'AaİışğĞŞ'))); } catch { }
+  await Studyo.durgun; // stüdyo açılışının hareketi bitsin, ağır işler ondan sonra
   { const m = location.hash.match(/^#dava=(.+)/), y = m && await Atolye.koddan(m[1]); if (y) { ozelEkle(y); kayit.id = y.id; history.replaceState(null, '', location.pathname + location.search); } }
   vakaSec((kayit.id !== 'gizli' || gizliAcik() || durumu(kayit.vaka.gizli)) && bul(kayit.id) || VAKALAR[0]); olcul(); tahtaKur(); tahtaG.visible = false; arayuz(); requestAnimationFrame(dongu);
-  menuCiz(); kapakYer(); isikAyar(0); oynat(1500, t => { gok.intensity = .12 + 1.48 * t; gunes.intensity = .05 + 1.65 * t; }, E.ara, 250, 'lamba'); // masa lambası yanar
+  menuCiz(); kapakYer(); isikAyar(0); await Studyo.bitti; document.body.classList.add('hazir'); oynat(1500, t => { gok.intensity = .12 + 1.48 * t; gunes.intensity = .05 + 1.65 * t; }, E.ara, 250, 'lamba'); // masa lambası yanar
   $('#tekG').onclick = () => { location.hash = 'tek'; location.reload(); };
   if (LINKTEN && LINKTEN === hafiza.al('odada-oda')) { // kendi linkine tıkladı: oda başka sekmede açık değilse sahibi olarak aç
     let dolu = false; try { dolu = (await navigator.locks.query()).held.some(l => l.name === 'odada-oda'); } catch { } if (!dolu) { hafiza.yaz('odada-konuk', ''); hafiza.yaz('odada-oda-kapali', ''); location.replace(location.pathname + location.search); return; }
@@ -933,6 +960,6 @@ function dongu(z) {
   if (ODA) { $('#ac').disabled = true; $('#girisY').textContent = DURUM.baglaniyor; $('#girisT').hidden = false; odaAc(false, ODA); } else { if (TEKBASINA && !OGREN) history.replaceState(null, '', location.pathname + location.search); if (!OGREN && hafiza.al('odada-oda') && !hafiza.al('odada-oda-kapali') && B.olur()) kilitle(odamiAc); }
   if (/[#&]deneme$/.test(location.hash)) globalThis.__oyun = { get v() { return v; }, get d() { return d; }, get u() { return u; }, goz, yer: () => yer, cozum, katil, yerlestir, vakaAc, suclaBasla, sucla, get mesgul() { return mesgul; }, get film() { return film; }, cizer, sorgula, parcaAl, isikDene, bul, get tahta() { return tahta; }, get kayit() { return kayit; }, get oda() { return oda; }, duzD, sec, carpiDegis, kaldir, tasGit, get gecmis() { return gecmis; }, get acik() { return acik; }, get ders() { return ders; }, get arac() { return arac; }, kitapKapat, kaydet, final, karanlikMi, ipucuVer, ozeller, tasEkran: (x, z) => [yer.cx + x * u, yer.cy + z * u], kx: c => kx(c), kz: c => kz(c) };
   if (OGREN) history.replaceState(null, '', location.pathname + location.search);
-  let hemen = OGREN; try { hemen = hemen || !ODA && sessionStorage.getItem('odada-hemen') === '1'; sessionStorage.removeItem('odada-hemen'); } catch { } if (hemen) kitapAc();
+  let hemen = OGREN; try { hemen = hemen || !ODA && sessionStorage.getItem('odada-hemen') === '1'; sessionStorage.removeItem('odada-hemen'); } catch { } if (hemen) kitapAc(); else if (Hesap.var && !ODA && !OGREN) { if (Hesap.kim) esitle(); else if (!hafiza.al('odada-hesap-soruldu') && !LINKTEN) { hafiza.yaz('odada-hesap-soruldu', '1'); setTimeout(() => { if (!acik && !soru.open && !document.body.classList.contains('gecis')) hesapCiz(true); }, 1700); } }
 })();
 }
