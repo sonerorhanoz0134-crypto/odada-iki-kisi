@@ -46,7 +46,7 @@ const oynat = (sure, f, e = E.cik, bekle = 0, anahtar) => new Promise(bit => {
 /* ---------- sahne ---------- */
 const DOKUN = matchMedia('(pointer: coarse)').matches; // telefon ve tablet
 const cizer = new T.WebGLRenderer({ canvas: $('#tuval'), antialias: true });
-const ORAN_TAM = Math.min(devicePixelRatio, innerWidth < 820 ? 1.75 : 2); cizer.setPixelRatio(ORAN_TAM);
+const ORAN_TAM = Math.min(devicePixelRatio, Math.min(innerWidth, innerHeight) < 600 ? 2.25 : 2); cizer.setPixelRatio(ORAN_TAM);
 cizer.debug.checkShaderErrors = false; cizer.shadowMap.enabled = true; cizer.shadowMap.autoUpdate = false; cizer.shadowMap.type = T.PCFSoftShadowMap;
 const sahne = new T.Scene(); sahne.background = new T.Color('#2a171f');
 const kam = new T.PerspectiveCamera(); kam.rotation.set(-PI / 2, 0, 0); kam.matrixAutoUpdate = true;
@@ -540,7 +540,7 @@ async function atolyeTus(b) {
 function ozelEkle(y) { if (!ozeller.some(q => q.id === y.id)) { ozeller.push(y); kayit.ozel = ozeller.map(q => q.paket); kaydet(); } return bul(y.id); }
 let yollanan = '', yollananV = null;
 async function yolla(y, yeni) {
-  const kod = await Atolye.koda(y), web = /^https?:/.test(location.protocol) && self === top; yollananV = y; yollanan = `“${y.ad}” vakasını çözebilir misin? Odada İki Kişi oyununda Vakalar, Senin vakaların, Kod gir yolunu izle ve bu mesajı yapıştır:\n${web ? location.href.split('#')[0] + '#dava=' : ''}${kod}`;
+  const kod = await Atolye.koda(y), web = /^https?:/.test(location.protocol) && self === top, adres = globalThis.Telefon ? B.SITE : location.href.split('#')[0]; yollananV = y; yollanan = `“${y.ad}” vakasını çözebilir misin? Odada İki Kişi oyununda Vakalar, Senin vakaların, Kod gir yolunu izle ve bu mesajı yapıştır:\n${web ? adres + '#dava=' : ''}${kod}`;
   sor(`<h2 id="soruBaslik">${yeni ? 'Vaka hazır' : 'Arkadaşına yolla'}</h2><p>${web ? 'Bağlantıya dokunan arkadaşın vakayı doğrudan açar.' : 'Mesajı arkadaşına gönder. Oyunda “Kod gir” kısmına yapıştırınca vaka açılır.'} Çözüm mesajda okunmaz.</p><textarea readonly rows="4" id="kodA" aria-label="Paylaşım mesajı">${kacis(yollanan)}</textarea><button type="button" class="pet" data-c="kopya">Mesajı kopyala</button>${navigator.share ? '<button type="button" data-c="gonder">Uygulamayla gönder</button>' : ''}<button type="button" data-c="oyna">Vakayı aç</button><button type="button" data-c="don">Kapat</button>`);
 }
 const kodSor = (m = '') => { sor(`<h2 id="soruBaslik">Kod gir</h2><p>Arkadaşının yolladığı mesajı olduğu gibi yapıştır.</p><textarea rows="4" id="kodA" aria-label="Vaka kodu" placeholder="ODA2..."></textarea><p class="kotu" role="status">${m}</p><button type="button" class="pet" data-c="kodAc">Vakayı aç</button><button type="button" data-c="don">Vazgeç</button>`); $('#kodA').focus(); };
@@ -630,8 +630,8 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.target.mat
 let fx = 0, fz = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { fx = e.clientX / innerWidth - .5; fz = e.clientY / innerHeight - .5; } });
 
 /* ---------- tam ekran ---------- */
-const TE = document.documentElement, tamda = () => !!(document.fullscreenElement || document.webkitFullscreenElement), tamVar = !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (TE.requestFullscreen || TE.webkitRequestFullscreen));
-const uygulama = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, iphone = !tamVar && !uygulama && /iPhone|iPod/.test(navigator.userAgent); // iPhone sayfaya tam ekran vermez, ana ekrana eklenince verir
+const TE = document.documentElement, tamda = () => !!(document.fullscreenElement || document.webkitFullscreenElement), tamVar = !globalThis.Telefon && !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (TE.requestFullscreen || TE.webkitRequestFullscreen));
+const uygulama = !!globalThis.Telefon || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, iphone = !tamVar && !uygulama && /iPhone|iPod/.test(navigator.userAgent); // iPhone sayfaya tam ekran vermez, ana ekrana eklenince verir
 function tamEkran() {
   Ses.sec(); if (iphone) return sor('<h2 id="soruBaslik">iPhone’da tam ekran</h2><p>iPhone tarayıcısı tam ekrana düğmeyle geçemiyor. Safari’de <b>Paylaş</b> simgesine, sonra <b>Ana Ekrana Ekle</b>’ye dokun. Oyunu oradan açınca tam ekran gelir.</p><button type="button" class="pet" data-c="don">Tamam</button>');
   try { const s = tamda() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : TE.requestFullscreen ? TE.requestFullscreen({ navigationUI: 'hide' }) : TE.webkitRequestFullscreen(); if (s && s.catch) s.catch(() => { if (acik) de('Tarayıcı tam ekrana izin vermedi.', 'kotu'); }); } catch { }
@@ -640,18 +640,26 @@ const tamAd = () => tamda() ? 'Tam ekrandan çık' : 'Tam ekran';
 function tamCiz() { const g = tamVar || iphone; for (const b of [$('#tamD'), $('#tamG')]) { b.hidden = !g; b.innerHTML = svg(tamda() ? 'tam0' : 'tam1') + (b.id === 'tamG' ? `<span>${tamAd()}</span>` : ''); b.title = tamAd(); b.setAttribute('aria-label', tamAd()); } const k = $('#tamK'); if (k) k.textContent = tamAd(); }
 for (const o of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(o, tamCiz); $('#tamD').onclick = $('#tamG').onclick = tamEkran; tamCiz();
 
+/* ---------- Android uygulaması ----------
+   Telefon: uygulamanın verdiği köprü (android/ klasörü). Geri tuşu burayı çağırır; false dönerse uygulama arka plana gider. */
+if (globalThis.Telefon) navigator.share = async x => Telefon.paylas([x.text, x.url].filter(Boolean).join('\n'));
+globalThis.uygulamaGeri = () => {
+  if (soru.open) { soru.close(); return true; } if (Sorgu.acik) { $('#sorguKapat').click(); return true; } if (film) { film.atla(); return true; } if (mesgul) return acik || document.body.classList.contains('gecis');
+  if (!$('#son').hidden) { const b = $('#haritaya'); if (b) b.click(); return true; } if (ders) { dersCik(); return true; } if (secili != null) { sec(secili); return true; } if (acik) { kitapKapat(); return true; } return false;
+};
+
 /* ---------- uygulama olarak kurma ---------- */
 let kurIste = null; const elma = /iPhone|iPod|iPad/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, kurCiz = () => { const g = !uygulama && location.protocol === 'https:' && !!(kurIste || elma), b = $('#kurG'); b.hidden = !g; b.innerHTML = svg('kur') + '<span>Uygulamayı kur</span>'; b.setAttribute('aria-label', 'Uygulamayı kur'); if (g && iphone) $('#tamG').hidden = true; if (v && !acik) kapakYer(); };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurIste = e; kurCiz(); }); addEventListener('appinstalled', () => { kurIste = null; $('#kurG').hidden = true; });
 $('#kurG').onclick = () => { Ses.sec(); if (kurIste) { kurIste.prompt(); kurIste.userChoice.finally(() => { kurIste = null; kurCiz(); }); return; } sor('<h2 id="soruBaslik">Uygulamayı kur</h2><p>1. Tarayıcının <b>Paylaş</b> düğmesine dokun. Görmüyorsan önce <b>···</b> menüsünü aç.</p><p>2. <b>Ana Ekrana Ekle</b>’yi seç.</p><p>Oyun ana ekrandaki simgeden tam ekran açılır. Uygulamanın kaydı tarayıcıdakinden ayrıdır, yeni başlar.</p><button type="button" class="pet" data-c="don">Tamam</button>'); };
 kurCiz();
-if ('serviceWorker' in navigator && location.protocol !== 'file:' && window === top) { // internetsiz açılış
+if (!globalThis.Telefon && 'serviceWorker' in navigator && location.protocol !== 'file:' && window === top) { // internetsiz açılış
   const eskiVar = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (eskiVar && !acik && !mesgulKapak() && performance.now() < 15000) location.reload(); }); // yeni sürüm indi, daha menüdeyken yenile
 }
 const mesgulKapak = () => $('#ac').disabled || OGREN || soru.open;
 /* ekran, oyun sürerken kararmasın; 4 dakika dokunulmazsa bırakılır */
-let uyanik = null; const uyanikTut = async () => { if (!navigator.wakeLock || document.hidden) return; const g = acik && performance.now() - sonDok < 240000; try { if (g && (!uyanik || uyanik.released)) uyanik = await navigator.wakeLock.request('screen'); else if (!g && uyanik && !uyanik.released) await uyanik.release(); } catch { } }; setInterval(uyanikTut, 15000);
+let uyanik = null; const uyanikTut = async () => { if (globalThis.Telefon) return Telefon.uyanik(!document.hidden && acik && performance.now() - sonDok < 240000); if (!navigator.wakeLock || document.hidden) return; const g = acik && performance.now() - sonDok < 240000; try { if (g && (!uyanik || uyanik.released)) uyanik = await navigator.wakeLock.request('screen'); else if (!g && uyanik && !uyanik.released) await uyanik.release(); } catch { } }; setInterval(uyanikTut, 15000);
 
 /* ---------- birlikte oynama ----------
    Her hamle kaydet() üzerinden geçer; yay() son bilinen durumla farkı karşıya yollar.

@@ -12,7 +12,7 @@ globalThis.Birlikte = (() => {
   const de = x => { if (durum !== x) { durum = x; if (K.durum) K.durum(x); } };
   // claude.ai sayfası dış bağlantıya izin vermez; dosyadan açılınca da link ancak site varsa işe yarar
   const olur = () => /^https?:$/.test(location.protocol) ? !/claude/.test(location.hostname) : !!SITE;
-  const link = () => (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : SITE) + '#oda=' + kod;
+  const link = () => (/^https?:$/.test(location.protocol) && !globalThis.Telefon ? location.origin + location.pathname : SITE) + '#oda=' + kod;
   const yukle = () => globalThis.Peer ? Promise.resolve() : new Promise((r, x) => { const s = document.createElement('script'); s.src = 'js/peerjs.min.js'; s.onload = r; s.onerror = () => { s.remove(); x(); }; document.head.append(s); });
 
   /* ---------- yedek yol ----------
@@ -147,5 +147,5 @@ globalThis.Birlikte = (() => {
     if (i + s <= i2) return su.slice(0, i) + e + su.slice(i + s); if (i >= i2 + s2) return su.slice(0, i + k) + e + su.slice(i + k + s);
     const q = i2 + e2.length; return su.slice(0, q) + e + su.slice(q); // aynı yere yazıldı: ikisi de kalsın
   }
-  return { ac, kapat, yolla, link, olur, duz, fark, temiz, yaz, duzelt, birles, kesit, get durum() { return durum; }, get bagli() { return !!bag && durum === 'bagli'; }, get kod() { return kod; }, get yol() { return !bag ? '' : bag.yedek ? 'yedek' : 'dogrudan'; }, _kopar() { if (bag) bag.close(); } };
+  return { SITE, ac, kapat, yolla, link, olur, duz, fark, temiz, yaz, duzelt, birles, kesit, get durum() { return durum; }, get bagli() { return !!bag && durum === 'bagli'; }, get kod() { return kod; }, get yol() { return !bag ? '' : bag.yedek ? 'yedek' : 'dogrudan'; }, _kopar() { if (bag) bag.close(); } };
 })();
