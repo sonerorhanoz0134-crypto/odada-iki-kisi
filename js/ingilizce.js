@@ -1483,4 +1483,10 @@ globalThis.INGILIZCE = {"Salon":"Living room",
 "Sahaf":"Old books",
 "SİRK":"CIRCUS",
 "Veresiye":"Credit",
-"Eski bir hesap":"An old score"};
+"Eski bir hesap":"An old score",
+"Bir ipucu daha?":"One more hint?",
+"Bu vakadaki bedava ipuçların bitti. Kısa bir reklam izlersen {0} ipucu daha açılır.":"You’ve used the free hints for this case. Watch a short ad to unlock {0} more.",
+"Reklamı izle, {0} ipucu al":"Watch the ad, get {0} hints",
+"Kendim çözeceğim":"I’ll solve it myself",
+"Reklam yarıda kaldı, ipucu açılmadı.":"The ad was closed early, so no hints were unlocked.",
+"Reklam tercihleri":"Ad preferences"};

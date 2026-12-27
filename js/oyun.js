@@ -402,6 +402,16 @@ function adayDegis(c) {
 const cozum = () => v._c || (v._c = M.coz(v, M.gercek(v)).D.map(x => x[0]));
 const katil = () => cozum().findIndex((c, p) => p < v.n - 1 && h.oda[c] === h.oda[cozum()[v.n - 1]]);
 
+// Uygulamada her vakada birkaç ipucu bedava, sonrası isteyene kısa bir reklamla. Reklam yoksa, birlikte oynarken ve alıştırmada hep bedava (js/reklam.js).
+function ipucuIste() {
+  if (oda || ODA || OGREN) return ipucuVer(); if (Reklam.ipucuVar(d)) { Reklam.ipucuDus(d); return ipucuVer(); }
+  Ses.sec(); sor(`<h2 id="soruBaslik">Bir ipucu daha?</h2><p>Bu vakadaki bedava ipuçların bitti. Kısa bir reklam izlersen ${Reklam.ODUL} ipucu daha açılır.</p><button type="button" class="pet" data-c="rkIzle">Reklamı izle, ${Reklam.ODUL} ipucu al</button><button type="button" data-c="don">Kendim çözeceğim</button>`);
+}
+async function reklamIpucu() {
+  const dd = d, n = await Reklam.odul(dd, kayit.ses); if (d !== dd || !acik) return; if (n === 'odul' || n === 'yok') { if (n === 'odul') Reklam.ipucuDus(d); return ipucuVer(); } // açılamayan reklam oyuncunun suçu değil
+  de('Reklam yarıda kaldı, ipucu açılmadı.', 'kotu');
+}
+const reklamAra = () => oda || ODA || OGREN ? false : Reklam.ara(Gunluk.ozet(kayit).top, kayit.ses);
 function ipucuVer() {
   const y = cozum(), yan = Object.entries(d.yer).find(([p, c]) => y[p] !== c); d.ipucu++; Ses.ipucu();
   if (yan) { salla(+yan[0]); kaydet(); return de(`${v.kisiler[yan[0]].ad} yanlış karede. İfadeleri bir daha oku.`, 'kotu'); }
@@ -441,13 +451,13 @@ async function sucla(p) {
 /* ---------- davayı devretme ---------- */
 const soru = $('#soru'); let ara = false; // ara: dosya açık bırakıldı, süre durur
 const durumu = k => !k ? '' : k.bitti ? (k.devir === 'sonuc' ? 'sonuc' : 'cozuldu') : k.devir === 'acik' ? 'acik' : '';
-const sor = html => { soru.innerHTML = html; if (!soru.open) soru.showModal(); soru.querySelector('button').focus(); };
+const sor = html => { soru.innerHTML = html; if (!soru.open) soru.showModal(); soru.querySelector('button').focus({ preventScroll: true }); soru.scrollTop = 0; };
 $('#devret').onclick = () => {
   if (mesgul || d.bitti) return; Ses.sec();
   sor(`<h2 id="soruBaslik">Emin misiniz?</h2><p>“${kacis(v.ad)}” davasını devretmek üzeresiniz.</p><button type="button" class="kir" data-c="evet">Evet, davayı devret</button><button type="button" data-c="don">Hayır, davaya dön</button>`);
 };
 soru.onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; if (/^oda/.test(c)) return odaTus(c, b); if (/^ay/.test(c)) return ayarTus(c); if (/^hs/.test(c)) return hesapTus(c, b); if (/^gn-\d/.test(c)) { Ses.sec(); soru.close(); return menudenAc(Gunluk.vaka(+c.slice(3))); } if (/^sn-/.test(c)) { Ses.sec(); if (c === 'sn-ac') { soru.close(); return menudenAc(sonsuzV); } return sonsuzKur(+c.slice(3)); }
+  const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; if (/^oda/.test(c)) return odaTus(c, b); if (/^ay/.test(c)) return ayarTus(c); if (c === 'rkIzle') { soru.close(); return reklamIpucu(); } if (/^hs/.test(c)) return hesapTus(c, b); if (/^gn-\d/.test(c)) { Ses.sec(); soru.close(); return menudenAc(Gunluk.vaka(+c.slice(3))); } if (/^sn-/.test(c)) { Ses.sec(); if (c === 'sn-ac') { soru.close(); return menudenAc(sonsuzV); } return sonsuzKur(+c.slice(3)); }
   if (c === 'kopya') { const a = $('#kodA'), tm = () => { b.textContent = 'Kopyalandı'; }; a.select(); const y = () => { try { document.execCommand('copy') ? tm() : b.textContent = 'Kopyalanamadı, metni elle seç'; } catch { b.textContent = 'Kopyalanamadı, metni elle seç'; } }; navigator.clipboard ? navigator.clipboard.writeText(yollanan).then(tm, y) : y(); return; }
   if (c === 'gonder') { navigator.share({ text: yollanan }).catch(() => { }); return; }
   if (c === 'kodAc') { const m = $('#kodA').value; Atolye.koddan(m).then(y => { if (!y) { Ses.yanlis(); return kodSor('Bu kod okunamadı. Mesajın tamamını yapıştırdığından emin ol.'); } soru.close(); vakaAc(ozelEkle(y)); }); return; }
@@ -481,12 +491,12 @@ async function final(p) {
   await oynat(800, () => { }); sonKart(p);
 }
 function sonKart(p) {
-  const i = VAKALAR.indexOf(v), gizli = v === GIZLI, bonus = i === 2 && durumu(kayit.vaka.uzay) !== 'cozuldu', sonraki = v === BONUS || i >= 0 && i < VAKALAR.length - 1, gz = i === VAKALAR.length - 1 && gizliAcik(), s = $('#son'), k = v.kisiler[p], kr = v.kisiler[v.n - 1], dv = d.devir === 'sonuc', yeniB = OGREN || dv ? [] : Gunluk.yeniler(kayit); if (yeniB.length) kaydet();
+  const i = VAKALAR.indexOf(v), gizli = v === GIZLI, bonus = i === 2 && durumu(kayit.vaka.uzay) !== 'cozuldu', sonraki = v === BONUS || i >= 0 && i < VAKALAR.length - 1, gz = i === VAKALAR.length - 1 && gizliAcik(), s = $('#son'), k = v.kisiler[p], kr = v.kisiler[v.n - 1], dv = d.devir === 'sonuc', yeniB = OGREN || dv ? [] : Gunluk.yeniler(kayit); if (yeniB.length) kaydet(); if (!OGREN && !dv && !oda && !ODA) { Reklam.hazirla(); Reklam.cozuldu(); }
   s.innerHTML = `<span class="muhur2${dv ? ' gri' : ''}">${dv ? 'Devredildi' : 'Çözüldü'}</span><h2 id="sonBaslik">Katil: ${kacis(k.ad)}</h2><p>${kacis(v.son)}</p>${gizli && !dv ? `<p><b>${Komplo.SON}</b></p>` : ''}${parcaBilgi() ? '<p><b>Dosya kapandı ama haritada bir şey hâlâ parlıyor.</b></p>' : ''}${v.kural && v.kural.yalanci != null ? `<p>Yalan söyleyen: <b>${kacis(v.kisiler[v.kural.yalanci].ad)}</b>.</p>` : ''}<p><b>${kacis(v.odalar[h.oda[cozum()[p]]].ad)}</b> içinde ${kacis(kr.ad)} ile yalnız kalan tek kişi ${kacis(k.ad)}. ${dv ? 'Temizle düğmesiyle vakayı baştan deneyebilirsin.' : `Süre ${saat(d.sure)}, kullanılan ipucu ${d.ipucu}.`}</p>${yeniB.map(b => `<p class="yeniB">${svg('yildiz')}<span>Yeni başarım: <b>${b.ad}</b></span></p>`).join('')}<div>${parcaBilgi() ? '<button type="button" id="haritaya">Haritaya dön ve bak</button>' : ''}${sonraki ? '<button type="button" id="sonraki">' + (bonus ? 'Bonus vakaya geç' : 'Sonraki vaka') + '</button>' : gz ? '<button type="button" id="sonraki">Gizli dosyayı aç</button>' : v.sonsuz ? '<button type="button" id="sonraki">Yeni vaka kur</button>' : ''}${dv ? '' : '<button type="button" id="payD">Sonucu paylaş</button>'}${parcaBilgi() ? '' : '<button type="button" id="haritaya">Haritaya dön</button>'}</div>`;
   if (OGREN) { hafiza.yaz('odada-ogren', '1'); s.innerHTML = `<span class="muhur2">Hazırsın</span><h2 id="sonBaslik">Katil: ${k.ad}</h2><p>${v.son}</p><p><b>İlk davanı çözdün.</b> Gerçek vakalarda takılırsan <b>İpucu</b> düğmesi yol gösterir, şüphelinin resmine dokununca da onu sorguya çekebilirsin.</p><div>${hafiza.al('odada-konuk') ? '' : '<button type="button" id="dersBitir">Gerçek davaya başla</button>'}<button type="button" id="dersMenu">Ana menü</button></div>`; if ($('#dersBitir')) $('#dersBitir').onclick = () => dersCik(true); $('#dersMenu').onclick = () => dersCik(); s.hidden = false; s.querySelector('button').focus(); return; }
   s.hidden = false; s.querySelector('button').focus();
   const kapat = async () => { s.hidden = true; const a = [gok.intensity, gunes.intensity, spot.intensity]; oynat(700, t => { gok.intensity = a[0] + (1.6 - a[0]) * t; gunes.intensity = a[1] + (1.7 - a[1]) * t; spot.intensity = a[2] * (1 - t); }); await gozeGit({ ...oyunGoz(), s: BAKIS[bakisI] }, 900); goz.film = false; hedefle(oyunGoz()); document.body.classList.remove('final'); mesgul = false; kartlar(); bilgi(); };
-  $('#haritaya').onclick = () => { kapat(); puanIste(); }; if ($('#payD')) $('#payD').onclick = sonucPaylas; if ($('#sonraki')) $('#sonraki').onclick = async () => { await kapat(); puanIste(); if (v.sonsuz) return sonsuzSor(); vakaAc(gz ? GIZLI : bonus ? BONUS : v === BONUS ? 3 : i + 1); };
+  $('#haritaya').onclick = () => { kapat(); puanIste(); }; if ($('#payD')) $('#payD').onclick = sonucPaylas; if ($('#sonraki')) $('#sonraki').onclick = async () => { await kapat(); if (!await reklamAra()) puanIste(); if (v.sonsuz) return sonsuzSor(); vakaAc(gz ? GIZLI : bonus ? BONUS : v === BONUS ? 3 : i + 1); };
 }
 
 /* ---------- arayüz ---------- */
@@ -495,8 +505,8 @@ $('#araclar').innerHTML = ARAC.map(([k, a, uz]) => `<button type="button" data-a
 $('#araclar').onclick = e => { const b = e.target.closest('button'); if (!b || mesgul) return; const a = b.dataset.a;
   if (ders && !['yerlestir', 'carpi', 'sucla'].includes(a)) return de('Bu düğmeyi gerçek vakalarda kullanacaksın.', 'iyi');
   if (a === 'geri' && gecmis.length) { gelecek.push(kopya()); Ses.geri(); geriYukle(gecmis.pop()); } else if (a === 'ileri' && gelecek.length) { gecmis.push(kopya()); Ses.geri(); geriYukle(gelecek.pop()); }
-  else if (a === 'temizle') { const kapali = d.bitti; kaydaGir(); d.bitti = false; if (kapali) { delete d.devir; delete d.yalanciB; delete d.yipucu; delete d.isik; d.sure = 0; d.ipucu = 0; gecmis = []; } Ses.sil(); if (tahta.kafes) { tahta.kafes.removeFromParent(); tahta.kafes = null; } dikelt(); geriYukle('{"yer":{},"carpi":[],"aday":{}}'); if (kapali && v.kural) { tahtaKur(); if (sekme === 'ifade') sekmeCiz('ifade'); } else if (tahta.parca) parcaKoy(); de(kapali ? 'Dosya yeniden açıldı, baştan başlayabilirsin.' : 'Harita temizlendi. Geri al ile dönebilirsin.', 'iyi'); }
-  else if (a === 'kontrol') kontrol(); else if (a === 'ipucu') ipucuVer(); else if (a === 'sucla') suclaBasla(); else if (['yerlestir', 'carpi', 'aday'].includes(a)) { arac = a; if (a === 'carpi') secili = null; Ses.sec(); kartlar(); arayuz(); $('#durum').className = ''; bilgi(); } };
+  else if (a === 'temizle') { const kapali = d.bitti; kaydaGir(); d.bitti = false; if (kapali) { delete d.devir; delete d.yalanciB; delete d.yipucu; delete d.isik; d.sure = 0; d.ipucu = 0; delete d.ipHak; gecmis = []; } Ses.sil(); if (tahta.kafes) { tahta.kafes.removeFromParent(); tahta.kafes = null; } dikelt(); geriYukle('{"yer":{},"carpi":[],"aday":{}}'); if (kapali && v.kural) { tahtaKur(); if (sekme === 'ifade') sekmeCiz('ifade'); } else if (tahta.parca) parcaKoy(); de(kapali ? 'Dosya yeniden açıldı, baştan başlayabilirsin.' : 'Harita temizlendi. Geri al ile dönebilirsin.', 'iyi'); }
+  else if (a === 'kontrol') kontrol(); else if (a === 'ipucu') ipucuIste(); else if (a === 'sucla') suclaBasla(); else if (['yerlestir', 'carpi', 'aday'].includes(a)) { arac = a; if (a === 'carpi') secili = null; Ses.sec(); kartlar(); arayuz(); $('#durum').className = ''; bilgi(); } };
 const dikelt = () => { const k = tahta.tas[v.n - 1].ic; k.rotation.x = -.3; k.position.set(0, 0, 0); };
 function arayuz() {
   document.querySelectorAll('#araclar button').forEach(b => { const a = b.dataset.a; if (['yerlestir', 'carpi', 'aday', 'sucla'].includes(a)) b.setAttribute('aria-pressed', a === arac); b.disabled = a === 'geri' && !gecmis.length || a === 'ileri' && !gelecek.length || d.bitti && a !== 'temizle'; }); $('#devret').disabled = !!d.bitti; $('#sorguD').hidden = secili == null || secili === v.n - 1 || d.bitti || mesgul;
@@ -824,7 +834,7 @@ addEventListener('keydown', e => { if (film && e.key === 'Escape') { e.preventDe
 async function tekrarIzle() { if (mesgul) return; mesgul = true; secili = null; imlecGoster(null); document.body.classList.add('gecis'); await kabart(false); document.body.classList.remove('gecis'); await filmOynat(); mesgul = false; kartlar(); arayuz(); bilgi(); }
 
 /* ---------- vaka değiştirme ve açılış ---------- */
-function vakaSec(x) { if (oda) oda.son = null; v = x; gok.color.set(Atmosfer.tonu(v)); h = M.hazirla(v); kayit.id = v.id; d = kayit.vaka[v.id] = Object.assign(bosDurum(), kayit.vaka[v.id]); gecmis = []; gelecek = []; secili = null; arac = 'yerlestir'; imlec = null; $('#baslik').textContent = v.ad; $('#sure').textContent = saat(d.sure); kaydet(); }
+function vakaSec(x) { Reklam.birak(); if (oda) oda.son = null; v = x; gok.color.set(Atmosfer.tonu(v)); h = M.hazirla(v); kayit.id = v.id; d = kayit.vaka[v.id] = Object.assign(bosDurum(), kayit.vaka[v.id]); gecmis = []; gelecek = []; secili = null; arac = 'yerlestir'; imlec = null; $('#baslik').textContent = v.ad; $('#sure').textContent = saat(d.sure); kaydet(); }
 async function vakaAc(i) {
   const y = typeof i === 'number' ? VAKALAR[i] : i, sira = x => x === GIZLI ? 50 : x === BONUS ? 2.5 : x.gun != null ? 70 + x.gun : VAKALAR.includes(x) ? VAKALAR.indexOf(x) : 60; if (mesgul || !y) return; if (y === v) { ara = false; sekmeCiz('ifade'); return filmli() ? tekrarIzle() : undefined; } mesgul = true; ara = false; const ileri = sira(y) >= sira(v); Atmosfer.dur(.6); document.body.classList.add('gecis'); await kabart(false);
   vakaSec(y); vakaBildir(); if (oda) oda.takip = false; olcul(); $('#durum').className = ''; bilgi(); arayuz(); await yaprakCevir(ileri); tahtaKur(); await nefes(); await portreHazirla(); sekmeCiz('ifade'); await nefes(); if (filmli()) { document.body.classList.replace('gecis', 'film'); await filmOynat(); } else { document.body.classList.remove('gecis'); atmosSes(); await kabart(true); } mesgul = false; bilgi(); arayuz(); uyar(); if (d.devir === 'acik') de('Açık dosyana döndün, kaldığın yerden devam et.', 'iyi');
@@ -836,7 +846,7 @@ async function kitapAc(vakalar) {
 $('#ac').onclick = () => kitapAc();
 async function kitapKapat() { // ana menüye dönüş
   if (mesgul || !acik) return; mesgul = true; ara = false; secili = null; arac = 'yerlestir'; imlecGoster(null); kaydet(); Atmosfer.dur(.6); document.body.classList.add('gecis'); await kabart(false); acik = false; menuCiz(); Ses.sayfa(); $('#ac').disabled = false;
-  goz.px = goz.pz = 0; gozeGit(kapakGoz(), 1200); await oynat(1200, t => kapakAci(t), E.ara); document.body.classList.remove('gecis'); document.body.classList.add('kapali'); $('#ac').focus({ preventScroll: true }); esitle();
+  goz.px = goz.pz = 0; gozeGit(kapakGoz(), 1200); await oynat(1200, t => kapakAci(t), E.ara); document.body.classList.remove('gecis'); document.body.classList.add('kapali'); $('#ac').focus({ preventScroll: true }); esitle(); reklamAra();
 }
 
 /* ---------- ayarlar ve mağaza ----------
@@ -852,11 +862,11 @@ const AYAR = { ses: ['Ses', 'Müzik ve efektlerin hepsi'], muzik: ['Müzik', 'Va
 const gorunumYaz = () => { document.body.classList.toggle('buyukY', !!kayit.buyuk); document.body.classList.toggle('renkY', !!kayit.renk); }; gorunumYaz();
 function ayarlar() {
   const sat = (c, i, b) => `<button type="button" class="ays" data-c="${c}">${svg(i)}${b}</button>`;
-  sor(`<h2 id="soruBaslik">Ayarlar</h2>${Object.entries(AYAR).map(([k, [b, y]]) => `<button type="button" class="aya" role="switch" aria-checked="${!!kayit[k]}" data-c="ay-${k}"${k === 'muzik' && !kayit.ses ? ' disabled' : ''}><span>${b}<small>${y}</small></span><i></i></button>`).join('')}<div class="ayg">${sat('ayDil', 'dil', 'Dil<small>Türkçe</small>')}${tamVar || iphone ? sat('ayTam', tamda() ? 'tam0' : 'tam1', tamAd()) : ''}${kurVar() ? sat('ayKur', 'kur', 'Uygulamayı kur') : ''}${MAGAZA ? sat('ayPuan', 'yildiz', 'Google Play’de puan ver') : ''}${sat('ayOner', 'oner', 'Arkadaşına öner')}${sat('ayGiz', 'kontrol', 'Gizlilik')}</div><button type="button" class="pet" data-c="don">Tamam</button>`);
+  sor(`<h2 id="soruBaslik">Ayarlar</h2>${Object.entries(AYAR).map(([k, [b, y]]) => `<button type="button" class="aya" role="switch" aria-checked="${!!kayit[k]}" data-c="ay-${k}"${k === 'muzik' && !kayit.ses ? ' disabled' : ''}><span>${b}<small>${y}</small></span><i></i></button>`).join('')}<div class="ayg">${sat('ayDil', 'dil', 'Dil<small>Türkçe</small>')}${tamVar || iphone ? sat('ayTam', tamda() ? 'tam0' : 'tam1', tamAd()) : ''}${kurVar() ? sat('ayKur', 'kur', 'Uygulamayı kur') : ''}${MAGAZA ? sat('ayPuan', 'yildiz', 'Google Play’de puan ver') : ''}${sat('ayOner', 'oner', 'Arkadaşına öner')}${sat('ayGiz', 'kontrol', 'Gizlilik')}${Reklam.tercihVar() ? sat('ayRek', 'kontrol', 'Reklam tercihleri') : ''}</div><button type="button" class="pet" data-c="don">Tamam</button>`);
 }
 function ayarTus(c) {
   const k = c.slice(3); if (c.startsWith('ay-') && AYAR[k]) { kayit[k] = !kayit[k]; if (k === 'ses') Ses.acik = kayit.ses; kaydet(); Ses.sec(); if (k === 'buyuk' || k === 'renk') { gorunumYaz(); if (acik && !mesgul) olcul(); } else if (k === 'hava') { if (tahta) kayit.hava ? Atmosfer.kur(tahtaG, v, h) : Atmosfer.sil(); } else atmosSes(); arayuz(); ayarlar(); $(`[data-c="${c}"]`).focus(); return; }
-  if (c === 'ayDil') return Dil.sec(Dil.en ? 'tr' : 'en'); if (c === 'ayGiz') return disari(B.SITE + 'gizlilik.html'); soru.close(); ({ ayTam: tamEkran, ayKur: kur, ayPuan: puanVer, ayOner: oner })[c]();
+  if (c === 'ayDil') return Dil.sec(Dil.en ? 'tr' : 'en'); if (c === 'ayGiz') return disari(B.SITE + 'gizlilik.html'); soru.close(); ({ ayRek: Reklam.tercih, ayTam: tamEkran, ayKur: kur, ayPuan: puanVer, ayOner: oner })[c]();
 }
 
 /* ---------- hesap ----------
@@ -1003,6 +1013,7 @@ function dongu(z) {
   } else if (LINKTEN) hafiza.yaz('odada-konuk', LINKTEN);
   if (ODA) { $('#ac').disabled = true; $('#girisY').textContent = DURUM.baglaniyor; $('#girisT').hidden = false; odaAc(false, ODA); } else { if (TEKBASINA && !OGREN) history.replaceState(null, '', location.pathname + location.search); if (!OGREN && hafiza.al('odada-oda') && !hafiza.al('odada-oda-kapali') && B.olur()) kilitle(odamiAc); }
   if (/[#&]deneme$/.test(location.hash)) globalThis.__oyun = { get v() { return v; }, get d() { return d; }, get u() { return u; }, goz, yer: () => yer, cozum, katil, yerlestir, vakaAc, suclaBasla, sucla, get mesgul() { return mesgul; }, get film() { return film; }, cizer, sorgula, parcaAl, isikDene, bul, get tahta() { return tahta; }, get kayit() { return kayit; }, get oda() { return oda; }, duzD, sec, carpiDegis, kaldir, tasGit, get gecmis() { return gecmis; }, get acik() { return acik; }, get ders() { return ders; }, get arac() { return arac; }, kitapKapat, kaydet, final, karanlikMi, ipucuVer, ozeller, kalanlar, sonsuzKur, gunSor, get sonsuz() { return sonsuzV; }, tasEkran: (x, z) => [yer.cx + x * u, yer.cy + z * u], kx: c => kx(c), kz: c => kz(c) };
+  if (!oda && !ODA && !OGREN && Gunluk.ozet(kayit).top) Reklam.hazirla(); // ilk vaka çözülene kadar reklam hizmeti hiç başlamaz
   if (OGREN) history.replaceState(null, '', location.pathname + location.search);
   let hemen = OGREN; try { hemen = hemen || !ODA && sessionStorage.getItem('odada-hemen') === '1'; sessionStorage.removeItem('odada-hemen'); } catch { } if (hemen) kitapAc(); else if (gunLink) setTimeout(gunSor, 1200); else if (Hesap.var && !ODA && !OGREN) { if (Hesap.kim) esitle(); else if (!hafiza.al('odada-hesap-soruldu') && !LINKTEN) { hafiza.yaz('odada-hesap-soruldu', '1'); setTimeout(() => { if (!acik && !soru.open && !document.body.classList.contains('gecis')) hesapCiz(true); }, 1700); } }
 })();
