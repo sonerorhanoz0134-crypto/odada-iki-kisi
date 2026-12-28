@@ -100,7 +100,7 @@ function kapakResmi(w, h) {
     c.textAlign = 'center'; c.fillStyle = '#fbe3cf'; c.shadowColor = '#0009'; c.shadowOffsetY = 5; c.shadowBlur = 3;
     let p = H * .13; c.font = `${p}px Abril, serif`; const g1 = c.measureText('Odada').width, g2 = c.measureText('İki Kişi').width, k = Math.min(1, W * .78 / Math.max(g1, g2)); p *= k; c.font = `${p}px Abril, serif`;
     c.fillText('Odada', X, H * .165); c.fillText('İki Kişi', X, H * .165 + p * .98);
-    c.shadowBlur = 0; c.shadowOffsetY = 0; c.font = `700 ${H * .032}px Alegreya, sans-serif`; c.fillText(durumu(kayit.vaka.gizli) === 'cozuldu' ? 'Elli bir vaka, elli bir katil, bir yazar' : 'Elli vaka, elli harita, elli katil', X, H * .943, W * .8);
+    c.shadowBlur = 0; c.shadowOffsetY = 0; c.font = `700 ${H * .032}px Alegreya, sans-serif`; c.fillText(durumu(kayit.vaka.gizli) === 'cozuldu' ? 'Elli bir vaka, elli bir katil, bir yazar' : 'Elli vaka, elli harita, elli katil', X, H * .943, W * .7);
   });
 }
 const kagitD = (w, h, sol) => doku(512, 512, (c, W, H) => {
